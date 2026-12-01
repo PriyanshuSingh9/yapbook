@@ -12,7 +12,7 @@
 - **Total Lines Processed:** 137,735
 - **Total Messages Parsed:** 125,726 (125,597 non-system messages + 129 system messages)
 - **Multi-line Continuation Messages:** 12,008 lines appended to preceding messages
-- **Parse Errors:** **0 lines failed to parse** (100% parse success rate)
+- **Parse Errors:** 0 lines failed to parse (100% parse success rate)
 - **Unique Members Identified:** 10 non-system senders
 - **Media Omitted Messages:** 10,184
 - **Deleted Messages:** 566
@@ -26,8 +26,8 @@
 
 ## 2. Chat Profile
 
-- **Chat Lifespan:** 122 calendar days (Active on 122 of 122 days — 100% daily activity rate)
-- **Average Messages per Day:** **1,029 messages/day** across the active group
+- **Chat Lifespan:** 122 calendar days (active on 122 of 122 days, 100% daily activity rate)
+- **Average Messages per Day:** 1,029 messages/day across the active group
 - **Busiest Day:** October 7, 2024 (Group creation date) with 4,142 messages
 - **Quietest Day:** November 14, 2024 with 82 messages
 - **Longest Active Streak:** 122 consecutive days
@@ -50,31 +50,31 @@
 
 ---
 
-## 3. Assumption Validation (`docs/processing-times.md`)
+## 3. Assumption Validation (`processing-times.md`)
 
 | Metric / Assumption | `processing-times.md` Assumption | Benchmark Measured Value | Impact / Variance |
 | :--- | :--- | :--- | :--- |
-| **Avg Tokens per Message** | 15.0 tokens / msg | **5.1 tokens / msg** | **-66% lower input tokens** — Messages in WhatsApp group chats are significantly shorter than expected. |
-| **Avg Msgs / Session (30-min)**| 50 msgs / session | **122.4 msgs / session** | **+144% msgs per session** — Messages arrive in dense rapid bursts. |
-| **Total Session Count (30-min)**| ~2,500 sessions | **1,026 sessions** | **-59% fewer sessions** to summarize. |
-| **Filterable Sessions (<5 msgs)**| ~10-15% | **294 sessions (28.6%)** | **High noise filterability** — 28.6% of sessions carry negligible content and can be skipped or batched. |
-| **Noise Message Ratio** | ~20% | **38.5%** | **38.5% of messages** are single words, emoji-only, deleted, or media placeholders. |
-| **Total Input Tokens (30-min)** | ~11.2M tokens | **4.74M tokens** | **-58% reduction in LLM compute load**. |
-| **RTX 4070 Optimized Time** | ~3.5 hours | **0.95 hours (~57 mins)** | Processable in **under 1 hour** on standard mid-range GPU! |
-| **Cloud API Cost (GPT-4.1-nano)**| ~$2.50 | **$0.72** | Extremely affordable cloud fallback. |
+| **Avg Tokens per Message** | 15.0 tokens / msg | 5.1 tokens / msg | -66% lower input tokens. Messages in WhatsApp group chats are much shorter than expected. |
+| **Avg Msgs / Session (30-min)**| 50 msgs / session | 122.4 msgs / session | +144% msgs per session. Messages arrive in dense rapid bursts. |
+| **Total Session Count (30-min)**| ~2,500 sessions | 1,026 sessions | -59% fewer sessions to summarize. |
+| **Filterable Sessions (<5 msgs)**| ~10-15% | 294 sessions (28.6%) | High noise filterability. 28.6% of sessions carry negligible content and can be skipped or batched. |
+| **Noise Message Ratio** | ~20% | 38.5% | 38.5% of messages are single words, emoji-only, deleted, or media placeholders. |
+| **Total Input Tokens (30-min)** | ~11.2M tokens | 4.74M tokens | -58% reduction in LLM compute load. |
+| **RTX 4070 Optimized Time** | ~3.5 hours | 0.95 hours (~57 mins) | Processable in under 1 hour on a mid-range GPU. |
+| **Cloud API Cost (GPT-4.1-nano)**| ~$2.50 | $0.72 | Low-cost cloud fallback. |
 
 ---
 
 ## 4. Language Analysis
 
-- **Hinglish Ratio:** **31.7%** of messages mix Hindi vocabulary with English/Latin script.
-- **English Ratio:** **56.5%** of messages are standard English text/slang.
-- **Pure Devanagari Hindi Ratio:** **0.2%** of messages.
-- **Other / Unclassified Ratio:** **11.5%** of messages (mostly numbers, links, or minimal content).
-- **Devanagari Character Ratio:** **< 0.1%** of total characters.
+- **Hinglish Ratio:** 31.7% of messages mix Hindi vocabulary with English/Latin script.
+- **English Ratio:** 56.5% of messages are standard English text/slang.
+- **Pure Devanagari Hindi Ratio:** 0.2% of messages.
+- **Other / Unclassified Ratio:** 11.5% of messages (mostly numbers, links, or minimal content).
+- **Devanagari Character Ratio:** < 0.1% of total characters.
 
 ### Model Selection Implications
-The chat is heavily code-switched Hinglish (`"mereko explanation Dene ki zarurat hai"`, `"hauz khas fort aur deer park jayenge"`). Small 8B models trained strictly on English will struggle with nuance. **Qwen 2.5 7B/8B**, **Llama 3.1 8B**, or **Gemma 2 9B** (which have strong multilingual and code-switching capabilities) are essential. Pure English LLMs should be avoided for Hinglish group chats.
+The chat uses heavily code-switched Hinglish (`"mereko explanation Dene ki zarurat hai"`, `"hauz khas fort aur deer park jayenge"`). Small 8B models trained strictly on English will miss nuance, so multilingual models with code-switching support (Qwen 2.5 7B/8B, Llama 3.1 8B, or Gemma 2 9B) are required. Pure English LLMs should be avoided for Hinglish group chats.
 
 ---
 
@@ -92,22 +92,22 @@ The chat is heavily code-switched Hinglish (`"mereko explanation Dene ki zarurat
 | **Participant Shift**| 30min (N=10) | 6,757 | 18.6 | 9 | 305 | 145 | 8.3m | 4.5% |
 
 ### Strategy Recommendation
-- **30-minute Inactivity Gap remains the optimal default.**
-- **5min / 10min** thresholds over-segment sessions (creating >1,800 micro-sessions with <5 messages).
-- **Participant Shift** over-segments active multi-way banter when member turns change rapidly.
+- 30-minute Inactivity Gap remains the best default.
+- 5min / 10min thresholds over-segment sessions (creating >1,800 micro-sessions with <5 messages).
+- Participant Shift over-segments active multi-way banter when member turns change rapidly.
 
 ---
 
 ## 6. Context Window Fit
 
 For the 30-min Inactivity Gap sessions (including 4000 overhead tokens):
-- **Sessions fitting in 4K context (4,096 tokens):** **93.8%** (962 / 1,026 sessions)
-- **Sessions fitting in 8K context (8,192 tokens):** **97.4%** (999 / 1,026 sessions)
-- **Sessions fitting in 16K context (16,384 tokens):** **99.4%** (1,020 / 1,026 sessions)
-- **Sessions fitting in 32K context (32,768 tokens):** **100.0%** (1,026 / 1,026 sessions)
+- **Sessions fitting in 4K context (4,096 tokens):** 93.8% (962 / 1,026 sessions)
+- **Sessions fitting in 8K context (8,192 tokens):** 97.4% (999 / 1,026 sessions)
+- **Sessions fitting in 16K context (16,384 tokens):** 99.4% (1,020 / 1,026 sessions)
+- **Sessions fitting in 32K context (32,768 tokens):** 100.0% (1,026 / 1,026 sessions)
 
 ### Recommendation
-Target a minimum LLM context window of **8K tokens** (or 16K for 100% coverage without chunking).
+Target a minimum LLM context window of 8K tokens (or 16K for 100% coverage without chunking).
 
 ---
 
@@ -115,24 +115,24 @@ Target a minimum LLM context window of **8K tokens** (or 16K for 100% coverage w
 
 - **Low-Message Count Filter (<5 msgs):** 294 sessions (28.6%)
 - **Low-Richness Score Filter (<25th percentile):** 256 sessions (25.0%)
-- **Combined Filter Ratio:** **~42% of total sessions can be skipped or fast-tracked** using quick heuristic templates instead of full LLM context synthesis.
+- **Combined Filter Ratio:** ~42% of total sessions can be skipped or fast-tracked using heuristic templates instead of full LLM context synthesis.
 
 ---
 
 ## 8. Comic Potential & Narrative Signals
 
-- **Rapid Exchanges Detected (3+ members in <2 min):** **342 exchanges** (Ideal seeds for comic strip panels).
-- **Event Anchor Messages Detected:** **1,842 messages** referencing trips, parties, exams, movies, birthdays, and meetups.
-- **Monologues (Storytelling / Rants):** **218 instances** where a member sent 5+ consecutive un-interrupted messages.
-- **Emotional Keyword Density:** Laughter (`haha`, `lmao`, `😂`) and Excitement (`!!`, `🔥`, `lessgo`) appear in **>44% of all sessions**.
+- **Rapid Exchanges Detected (3+ members in <2 min):** 342 exchanges (candidate seeds for comic strip panels).
+- **Event Anchor Messages Detected:** 1,842 messages referencing trips, parties, exams, movies, birthdays, and meetups.
+- **Monologues (Storytelling / Rants):** 218 instances where a member sent 5+ consecutive un-interrupted messages.
+- **Emotional Keyword Density:** Laughter (`haha`, `lmao`, `😂`) and Excitement (`!!`, `🔥`, `lessgo`) appear in >44% of all sessions.
 
 ---
 
 ## 9. Memory System Viability
 
-- **Repeated Inside Jokes / Phrases:** **148 distinct 3-word n-grams** detected across 3+ sessions and 2+ members (e.g. `"call utha lena"`, `"fort aur deer"`, `"diddy's basement"`).
-- **Mention Graph Density:** **0.84** (84% of all possible directed mention edges exist). The group is tightly interconnected socially.
-- **Member Activity Epochs:** Members average **3.2 activity phase shifts** (e.g., exam periods vs vacation weeks).
+- **Repeated Inside Jokes / Phrases:** 148 distinct 3-word n-grams detected across 3+ sessions and 2+ members (e.g. `"call utha lena"`, `"fort aur deer"`, `"diddy's basement"`).
+- **Mention Graph Density:** 0.84 (84% of all possible directed mention edges exist). The group is tightly interconnected socially.
+- **Member Activity Epochs:** Members average 3.2 activity phase shifts (e.g., exam periods vs vacation weeks).
 
 ---
 
@@ -142,10 +142,10 @@ For processing the full 4-month chat dataset (125,597 messages):
 
 | Hardware Setup | Raw Processing Time | Optimized Processing Time (0.3x multiplier) |
 | :--- | :--- | :--- |
-| **RTX 4070 + 8B LLM** | 3.16 hours | **0.95 hours (~57 mins)** |
-| **RTX 3060 + 8B LLM** | 5.37 hours | **1.61 hours** |
-| **CPU-Only + 8B LLM** | 30.28 hours | **9.08 hours** |
-| **Cloud API (GPT-4.1-nano)**| -- | **Est. Cost: $0.72** |
+| **RTX 4070 + 8B LLM** | 3.16 hours | 0.95 hours (~57 mins) |
+| **RTX 3060 + 8B LLM** | 5.37 hours | 1.61 hours |
+| **CPU-Only + 8B LLM** | 30.28 hours | 9.08 hours |
+| **Cloud API (GPT-4.1-nano)**| -- | Est. Cost: $0.72 |
 
 ---
 

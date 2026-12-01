@@ -20,14 +20,14 @@ The reference dataset is `WhatsApp Chat with आंतरिक मित्र 
 
 | Variable | Initial Assumption | Empirical Measurement | Impact |
 | :--- | :--- | :--- | :--- |
-| **Avg tokens per message** | 15.0 tokens | **5.1 tokens** | −66 % input tokens — chat messages are short, rapid banter |
-| **Avg messages per session** | 50 messages | **122 messages** | Messages arrive in dense bursts |
-| **Sessions per 100 K msgs** | ~2,000 | **~800** | −60 % fewer sessions to process |
-| **Session overhead (system prompt + context)** | 4,000 tokens | **4,000 tokens** | Validated |
-| **LLM output per session** | 600 tokens | **600 tokens** | Validated |
-| **Filterable sessions (< 5 msgs)** | ~10–15 % | **28.6 %** | Many sessions carry negligible content |
-| **Noise message ratio** | ~20 % | **38.5 %** | Single-word, emoji-only, or media placeholders |
-| **Combined skip/fast-track ratio** | — | **~42 %** | Low message count + low richness score filtering |
+| **Avg tokens per message** | 15.0 tokens | 5.1 tokens | −66 % input tokens; chat messages are short, rapid banter |
+| **Avg messages per session** | 50 messages | 122 messages | Messages arrive in dense bursts |
+| **Sessions per 100 K msgs** | ~2,000 | ~800 | −60 % fewer sessions to process |
+| **Session overhead (system prompt + context)** | 4,000 tokens | 4,000 tokens | Validated |
+| **LLM output per session** | 600 tokens | 600 tokens | Validated |
+| **Filterable sessions (< 5 msgs)** | ~10–15 % | 28.6 % | Many sessions carry negligible content |
+| **Noise message ratio** | ~20 % | 38.5 % | Single-word, emoji-only, or media placeholders |
+| **Combined skip/fast-track ratio** | -- | ~42 % | Low message count + low richness score filtering |
 
 > [!NOTE]
 > Token counts were measured empirically, not computed from the `char_count / 4.0` heuristic in the parser. That formula is a rough English-text approximation and underestimates tokenization cost for Devanagari/Hinglish text. Processing time estimates in this document use the measured 5.1 tok/msg average.
@@ -47,7 +47,7 @@ Read the `.txt` file, regex-match message lines, build structured message object
 | 500 K | ~30 MB | ~2–3 seconds |
 | 1 M | ~60 MB | ~4–5 seconds |
 
-**Bottleneck?** No. Entirely negligible.
+**Bottleneck?** No. Negligible.
 
 ---
 
@@ -117,22 +117,22 @@ Realistic throughput for quantized models via `llama-server` / `llama.cpp`:
 
 | Model | Hardware | Prefill (tok/s) | Decode (tok/s) |
 | :--- | :--- | :---: | :---: |
-| **Qwen 2.5 7B Q4** | RTX 4070 (12 GB) | ~2,500 | ~65 |
-| **Qwen 2.5 7B Q4** | RTX 3060 (12 GB) | ~1,200 | ~40 |
-| **Qwen 2.5 7B Q4** | Apple M2 Pro (16 GB) | ~800 | ~35 |
-| **Qwen 2.5 7B Q4** | CPU-only (16-core) | ~100 | ~10 |
+| Qwen 2.5 7B Q4 | RTX 4070 (12 GB) | ~2,500 | ~65 |
+| Qwen 2.5 7B Q4 | RTX 3060 (12 GB) | ~1,200 | ~40 |
+| Qwen 2.5 7B Q4 | Apple M2 Pro (16 GB) | ~800 | ~35 |
+| Qwen 2.5 7B Q4 | CPU-only (16-core) | ~100 | ~10 |
 
 > [!NOTE]
 > These numbers are extrapolated from Llama 3.1 8B Q4 benchmarks. Qwen 2.5 7B is slightly smaller and should perform similarly or slightly faster at the same quantization level. Actual measurements will replace these once the supervisor is built.
 
 #### Per-Session Processing Time
 
-| Hardware | Prefill (4,622 tok) | Decode (600 tok) | **Total / Session** |
+| Hardware | Prefill (4,622 tok) | Decode (600 tok) | Total / Session |
 | :--- | :---: | :---: | :---: |
-| RTX 4070 | 1.85 s | 9.23 s | **11.08 s** |
-| RTX 3060 | 3.85 s | 15.00 s | **18.85 s** |
-| Apple M2 Pro | 5.78 s | 17.14 s | **22.92 s** |
-| CPU-only | 46.22 s | 60.00 s | **106.22 s** |
+| RTX 4070 | 1.85 s | 9.23 s | 11.08 s |
+| RTX 3060 | 3.85 s | 15.00 s | 18.85 s |
+| Apple M2 Pro | 5.78 s | 17.14 s | 22.92 s |
+| CPU-only | 46.22 s | 60.00 s | 106.22 s |
 
 ---
 
@@ -144,35 +144,35 @@ Realistic throughput for quantized models via `llama-server` / `llama.cpp`:
 
 | Messages | Sessions | Raw Wall Time | Human Time |
 | :--- | :---: | :---: | :--- |
-| 50 K | 400 | 4,432 s | **1.2 hours** |
-| 100 K | 800 | 8,864 s | **2.5 hours** |
-| 500 K | 4,000 | 44,320 s | **12.3 hours** |
-| 1 M | 8,000 | 88,640 s | **~1 day** |
+| 50 K | 400 | 4,432 s | 1.2 hours |
+| 100 K | 800 | 8,864 s | 2.5 hours |
+| 500 K | 4,000 | 44,320 s | 12.3 hours |
+| 1 M | 8,000 | 88,640 s | ~1 day |
 
 **RTX 3060 (18.85 s / session):**
 
 | Messages | Sessions | Raw Wall Time | Human Time |
 | :--- | :---: | :---: | :--- |
-| 50 K | 400 | 7,540 s | **2.1 hours** |
-| 100 K | 800 | 15,080 s | **4.2 hours** |
-| 500 K | 4,000 | 75,400 s | **20.9 hours** |
-| 1 M | 8,000 | 150,800 s | **~1.7 days** |
+| 50 K | 400 | 7,540 s | 2.1 hours |
+| 100 K | 800 | 15,080 s | 4.2 hours |
+| 500 K | 4,000 | 75,400 s | 20.9 hours |
+| 1 M | 8,000 | 150,800 s | ~1.7 days |
 
 **CPU Only (106.22 s / session):**
 
 | Messages | Sessions | Raw Wall Time | Human Time |
 | :--- | :---: | :---: | :--- |
-| 50 K | 400 | 42,488 s | **11.8 hours** |
-| 100 K | 800 | 84,976 s | **23.6 hours** |
-| 500 K | 4,000 | 424,880 s | **4.9 days** |
-| 1 M | 8,000 | 849,760 s | **9.8 days** |
+| 50 K | 400 | 42,488 s | 11.8 hours |
+| 100 K | 800 | 84,976 s | 23.6 hours |
+| 500 K | 4,000 | 424,880 s | 4.9 days |
+| 1 M | 8,000 | 849,760 s | 9.8 days |
 
 ---
 
 #### Optimized Times
 
 Applying the benchmark-validated optimization pipeline:
-- **Filtering** (< 5 msgs + low richness score): **−42 % session count**
+- **Filtering** (< 5 msgs + low richness score): −42 % session count
 - **Session Batching**: Combines micro-sessions into single context calls
 - **Tiered Output**: Quick sessions get 50-token summaries instead of 600-token full extractions
 
@@ -180,30 +180,30 @@ Applying the benchmark-validated optimization pipeline:
 
 | Messages | Sessions (Filtered) | RTX 4070 | RTX 3060 | Cloud (nano) |
 | :--- | :---: | :---: | :---: | :---: |
-| **50 K** | ~230 | **~20–25 min** | **~38–45 min** | **~4 min** |
-| **100 K** | ~460 | **~45–55 min** | **~1.2–1.4 hrs** | **~8 min** |
-| **500 K** | ~2,300 | **~3.5–4.5 hrs** | **~6.3–7.5 hrs** | **~40 min** |
-| **1 M** | ~4,600 | **~7–8 hrs** | **~12.5–14 hrs** | **~1.5 hrs** |
+| 50 K | ~230 | ~20–25 min | ~38–45 min | ~4 min |
+| 100 K | ~460 | ~45–55 min | ~1.2–1.4 hrs | ~8 min |
+| 500 K | ~2,300 | ~3.5–4.5 hrs | ~6.3–7.5 hrs | ~40 min |
+| 1 M | ~4,600 | ~7–8 hrs | ~12.5–14 hrs | ~1.5 hrs |
 
 ---
 
 ## Cloud Inference Comparison
 
-Using **GPT-4.1-nano** or **Gemini 2.0 Flash** (~$0.10 / 1 M input tokens, ~$0.40 / 1 M output tokens):
+Using GPT-4.1-nano or Gemini 2.0 Flash (~$0.10 / 1 M input tokens, ~$0.40 / 1 M output tokens):
 
 - Input per session: 4,622 tokens × $0.10 / 1 M = $0.000462
 - Output per session: 600 tokens × $0.40 / 1 M = $0.000240
-- **Cost per session: ~$0.0007**
+- **Cost per session:** ~$0.0007
 
 | Messages | Sessions | Cloud Processing Time | Cloud API Cost |
 | :--- | :---: | :---: | :---: |
-| **50 K** | 400 | ~4–7 min | **$0.28** |
-| **100 K** | 800 | ~8–15 min | **$0.56** |
-| **500 K** | 4,000 | ~40–60 min | **$2.81** |
-| **1 M** | 8,000 | ~1.5–2.2 hrs | **$5.62** |
+| 50 K | 400 | ~4–7 min | $0.28 |
+| 100 K | 800 | ~8–15 min | $0.56 |
+| 500 K | 4,000 | ~40–60 min | $2.81 |
+| 1 M | 8,000 | ~1.5–2.2 hrs | $5.62 |
 
 > [!NOTE]
-> For a typical 100 K group chat (~4–6 months of heavy conversation), cloud processing takes under **15 minutes** and costs **less than $0.60**.
+> For a typical 100 K group chat (~4–6 months of heavy conversation), cloud processing takes under 15 minutes and costs less than $0.60.
 
 ---
 
@@ -236,6 +236,6 @@ Total Pipeline Time: ~1.2 to 1.5 hours
 ```
 
 **Key Conclusions:**
-1. **100 K message chats process in under 1.5 hours total** locally on an RTX 4070.
-2. **1 M message chats process overnight (~7–8 hours)** locally, or in **~1.5 hours for $5.62** on Cloud.
-3. LLM memory processing remains 90 %+ of total runtime, but empirical token density (5.1 tok/msg) makes local processing significantly faster than initially modeled.
+1. 100 K message chats process in under 1.5 hours total locally on an RTX 4070.
+2. 1 M message chats process overnight (~7–8 hours) locally, or in ~1.5 hours for $5.62 on Cloud.
+3. LLM memory processing remains 90 %+ of total runtime, but empirical token density (5.1 tok/msg) makes local processing much faster than initially modeled.

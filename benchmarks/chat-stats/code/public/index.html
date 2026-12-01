@@ -15,7 +15,7 @@
     <!-- Header -->
     <header class="app-header">
       <div class="header-left">
-        <div class="logo-icon">📊</div>
+        <div class="logo-icon">YB</div>
         <div>
           <h1>Yapbook Chat Benchmark</h1>
           <p class="subtitle" id="chat-filename">Loading chat data...</p>
@@ -23,7 +23,7 @@
       </div>
       <div class="header-right">
         <span class="badge" id="chat-lifespan">--</span>
-        <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh Data</button>
+        <button id="refresh-btn" class="btn btn-secondary">Refresh Data</button>
       </div>
     </header>
 
@@ -33,7 +33,7 @@
       <button class="nav-tab" data-tab="temporal">Temporal Patterns</button>
       <button class="nav-tab" data-tab="members">Members</button>
       <button class="nav-tab" data-tab="interactions">Interactions</button>
-      <button class="nav-tab highlight-tab" data-tab="sessions">Session Experiments ⭐</button>
+      <button class="nav-tab highlight-tab" data-tab="sessions">Session Experiments</button>
       <button class="nav-tab" data-tab="pipeline">LLM Pipeline Readiness</button>
       <button class="nav-tab" data-tab="signals">Comic & Memory Signals</button>
     </nav>
@@ -244,7 +244,6 @@
       <!-- TAB 5: SESSION EXPERIMENTS -->
       <section id="tab-sessions" class="tab-content">
         <div class="recommendation-banner">
-          <div class="rec-icon">🎯</div>
           <div>
             <h3>Architecture Default: 30-Minute Inactivity Gap</h3>
             <p id="architecture-validation-note">Loading validation findings...</p>
@@ -316,7 +315,7 @@
         <div id="session-drilldown-card" class="chart-card drilldown-card hidden">
           <div class="card-header-with-close">
             <h3 id="drilldown-title">Session Drilldown</h3>
-            <button id="close-drilldown-btn" class="btn btn-small">✕ Close</button>
+            <button id="close-drilldown-btn" class="btn btn-small">&times; Close</button>
           </div>
           <div class="table-responsive max-height-400">
             <table class="data-table" id="table-session-drilldown">
@@ -345,7 +344,7 @@
           <div class="comparison-card">
             <h4>Assumed vs Measured Message Tokens</h4>
             <div class="comp-row">
-              <span>Assumed (docs/processing-times.md):</span>
+              <span>Assumed (benchmarks/chat-stats/processing-times.md):</span>
               <strong>15.0 tokens / msg</strong>
             </div>
             <div class="comp-row">

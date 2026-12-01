@@ -1,6 +1,6 @@
 # Yapbook Chat Benchmark — Specification
 
-> **Goal:** Build a TypeScript-based WhatsApp chat analyzer with a local web interface to extract real metrics from an actual group chat. These metrics validate the assumptions in [`docs/processing-times.md`](../../docs/processing-times.md) and inform architectural decisions in [`docs/architecture.md`](../../docs/architecture.md).
+> **Goal:** Build a TypeScript-based WhatsApp chat analyzer with a local web interface to extract real metrics from an actual group chat. These metrics validate the assumptions in [`processing-times.md`](processing-times.md) and inform architectural decisions in [`docs/architecture.md`](../../docs/architecture.md).
 
 ---
 
@@ -19,7 +19,7 @@ A TypeScript + Node.js tool that:
 ### Test Data
 
 - **File:** `benchmarks/chats/WhatsApp Chat with आंतरिक मित्र मंडल (antarik).txt`
-- **Format:** Android export — `DD/MM/YY, H:MM am/pm - Sender: Message`
+- **Format:** Android export (`DD/MM/YY, H:MM am/pm - Sender: Message`)
 - **Size:** ~7MB, ~137K lines, ~126K messages
 - **Timespan:** October 2024 – February 2025 (~4 months)
 - **Language:** Primarily Hinglish (Hindi-English code-switching)
@@ -34,7 +34,7 @@ git clone https://github.com/irfanchahyadi/Whatsapp-Chat-Analyzer.git references
 git clone https://github.com/koftezz/whatsapp-chat-analyzer.git references/koftezz-analyzer
 ```
 
-Study their parsing regex patterns and analytics approaches. **Do not use them as runtime dependencies** — they're Python. Extract ideas and reimplement in TypeScript.
+Study their parsing regex patterns and analytics approaches. Do not use them as runtime dependencies because they are Python; extract ideas and reimplement in TypeScript.
 
 ---
 
@@ -46,6 +46,7 @@ Study their parsing regex patterns and analytics approaches. **Do not use them a
 benchmarks/chat-stats/
 ├── benchmark.md              # Benchmark specification
 ├── conclusion.md             # Empirical findings & validation
+├── processing-times.md       # Pipeline processing time estimates
 ├── report.json               # Generated report JSON
 ├── references/               # Cloned reference repos (optional, gitignored)
 │   ├── irfan-analyzer/
@@ -73,7 +74,7 @@ Chat data lives outside this tree in `benchmarks/chats/` (gitignored — private
 - **Runtime:** Node.js with TypeScript (use `tsx` for running without build step)
 - **Web Server:** Express or Hono (lightweight, no framework overhead)
 - **Charts (client-side):** Chart.js or Plotly.js loaded via CDN
-- **No build tools for the frontend** — plain HTML/CSS/JS served statically, charts via CDN
+- **No build tools for the frontend:** Plain HTML/CSS/JS served statically, charts via CDN
 
 ### Scripts
 
@@ -86,8 +87,8 @@ Chat data lives outside this tree in `benchmarks/chats/` (gitignored — private
 }
 ```
 
-- `pnpm run dev` — starts the web server with the UI (run from `code/`)
-- `pnpm run analyze` — runs analysis and writes the JSON report to `benchmarks/chat-stats/report.json` (add `--stdout` to print it to stdout instead)
+- `pnpm run dev`: Starts the web server with the UI (run from `code/`)
+- `pnpm run analyze`: Runs analysis and writes the JSON report to `benchmarks/chat-stats/report.json` (add `--stdout` to print it to stdout instead)
 
 ---
 
@@ -132,7 +133,7 @@ Examples from the actual data:
 
 6. **Links:** Messages containing URLs (regex: `https?://\S+`) should be typed as `link` (but still keep the full content).
 
-7. **Sender extraction:** For non-system messages, the sender is the text between `- ` and `: `. The exporter's own messages — if they have no sender (just `- Message`) — should be identified. In this export, the user's messages appear under their contact name, so this may not apply. Detect and handle either case.
+7. **Sender extraction:** For non-system messages, the sender is the text between `- ` and `: `. The exporter's own messages, if they have no sender (just `- Message`), should be identified. In this export, the user's messages appear under their contact name, so this may not apply. Detect and handle either case.
 
 ### Output Types (`src/types.ts`)
 
@@ -192,7 +193,7 @@ Implement each metric calculator as an independent function that takes `Message[
 |--------|-------------|
 | `totalMessages` | Total message count (excluding system) |
 | `totalSystemMessages` | System message count |
-| `messagesPerMember` | `Map<sender, count>` — sorted descending |
+| `messagesPerMember` | `Map<sender, count>`, sorted descending |
 | `mediaOmittedCount` | How many `<Media omitted>` messages |
 | `deletedCount` | How many deleted messages |
 | `linkCount` | How many messages contain links |
@@ -204,9 +205,9 @@ Implement each metric calculator as an independent function that takes `Message[
 
 | Metric | Description |
 |--------|-------------|
-| `hourlyDistribution` | `number[24]` — messages per hour of day (0-23) |
-| `dayOfWeekDistribution` | `number[7]` — messages per day of week (Mon-Sun) |
-| `heatmap` | `number[7][24]` — day-of-week × hour-of-day matrix |
+| `hourlyDistribution` | `number[24]`, messages per hour of day (0-23) |
+| `dayOfWeekDistribution` | `number[7]`, messages per day of week (Mon-Sun) |
+| `heatmap` | `number[7][24]`, day-of-week × hour-of-day matrix |
 | `busiestDay` | Date with most messages |
 | `quietestDay` | Date with fewest messages (excluding days with 0) |
 | `longestStreak` | Longest consecutive days with at least 1 message |
@@ -229,19 +230,19 @@ For each member, compute:
 | `shortMessageRate` | % of messages with ≤ 3 words |
 | `emojiCount` | Total emoji used (use a regex for Unicode emoji ranges) |
 | `mostUsedEmojis` | Top 10 emoji by frequency |
-| `topWords` | Top 20 most-used words (exclude stop words — provide a basic English + Hindi stop word list) |
+| `topWords` | Top 20 most-used words (exclude stop words using a basic English + Hindi stop word list) |
 | `firstMessageDate` | When they first messaged |
 | `lastMessageDate` | When they last messaged |
 | `activeDays` | Number of distinct days they sent a message |
-| `hourlyPattern` | `number[24]` — their personal hour-of-day distribution |
+| `hourlyPattern` | `number[24]`, their personal hour-of-day distribution |
 | `initiationCount` | Number of times they sent the first message in a session (use 30-min gap sessions) |
 
 ### 4.4 Social / Interaction Metrics
 
 | Metric | Description |
 |--------|-------------|
-| `replyMatrix` | `Map<sender, Map<repliedTo, count>>` — When member A sends a message right after member B (within 5 minutes, no other messages between), count it as A replying to B. This is a heuristic since WhatsApp text exports don't include reply metadata. |
-| `mentionMatrix` | `Map<sender, Map<mentioned, count>>` — Count `@⁨Name⁩` mentions in message content |
+| `replyMatrix` | `Map<sender, Map<repliedTo, count>>`. When member A sends a message right after member B (within 5 minutes, no other messages between), count it as A replying to B. This is a heuristic since WhatsApp text exports don't include reply metadata. |
+| `mentionMatrix` | `Map<sender, Map<mentioned, count>>`. Count `@⁨Name⁩` mentions in message content |
 | `conversationStarters` | Who sends the first message of each session (30-min gap) most often |
 | `ghosters` | Members sorted by (messages received via reply heuristic - messages sent), higher = more ghosting |
 
@@ -258,37 +259,37 @@ For each member, compute:
 
 | Metric | Description |
 |--------|-------------|
-| `milestones` | Messages at 1K, 5K, 10K, 25K, 50K, 100K marks — who sent each milestone message, when, and what it said |
+| `milestones` | Messages at 1K, 5K, 10K, 25K, 50K, 100K marks: who sent each milestone message, when, and what it said |
 | `firstMessage` | First non-system message details |
 | `groupCreationDate` | From the system message |
 
 ### 4.7 Token & Message Shape Metrics
 
-These directly validate the assumptions in `docs/processing-times.md` and inform LLM context window budgeting.
+These directly validate the assumptions in [`processing-times.md`](processing-times.md) and inform LLM context window budgeting.
 
 | Metric | Description |
 |--------|-------------|
 | `avgTokensPerMessage` | Mean of `estimatedTokens` across all non-system messages |
 | `medianTokensPerMessage` | Median of `estimatedTokens` |
-| `p95TokensPerMessage` | 95th percentile — catches long messages that inflate session token counts |
+| `p95TokensPerMessage` | 95th percentile, capturing long messages that inflate session token counts |
 | `avgCharsPerMessage` | Mean character count |
 | `avgWordsPerMessage` | Mean word count |
 | `tokenDistribution` | Histogram buckets: `1-5`, `6-10`, `11-20`, `21-50`, `51-100`, `100+` tokens |
 | `shapeDistribution` | Count of each `shape` category across all messages |
-| `noiseMessageRatio` | % of messages that are `emoji_only`, `single_word`, `media_omitted`, or `deleted` — these carry minimal semantic content for LLM processing |
-| `contentMessageRatio` | 1 - noiseMessageRatio — the % of messages that actually carry analyzable content |
-| `avgTokensPerMember` | `Map<sender, avgTokens>` — some members write long messages, others don't. Affects per-session token variance |
+| `noiseMessageRatio` | % of messages that are `emoji_only`, `single_word`, `media_omitted`, or `deleted`, which carry minimal semantic content for LLM processing |
+| `contentMessageRatio` | 1 - noiseMessageRatio, the % of messages that actually carry analyzable content |
+| `avgTokensPerMember` | `Map<sender, avgTokens>`. Some members write long messages and others don't, affecting per-session token variance |
 
 ### 4.8 Language Metrics
 
-Critical for LLM model selection — many smaller models handle multilingual/Hinglish poorly.
+Important for LLM model selection, because many smaller models handle multilingual/Hinglish poorly.
 
 | Metric | Description |
 |--------|-------------|
 | `languageDistribution` | Count and % of messages per `language` category (`en`, `hi`, `hinglish`, `other`) |
-| `languageByMember` | `Map<sender, Map<language, count>>` — do different members use different languages? |
+| `languageByMember` | `Map<sender, Map<language, count>>`. Do different members use different languages? |
 | `devanagariCharRatio` | Global ratio of Devanagari characters to total alphabetic characters |
-| `codeSwwitchingRate` | % of messages classified as `hinglish` — messages that mix scripts within the same message |
+| `codeSwwitchingRate` | % of messages classified as `hinglish` (messages that mix scripts within the same message) |
 
 ### 4.9 LLM Pipeline Readiness Metrics
 
@@ -297,7 +298,7 @@ Metrics that directly inform LLM pipeline engineering decisions.
 | Metric | Description |
 |--------|-------------|
 | `contextWindowSimulation` | For each session (at 30-min threshold), compute estimated total input tokens: `4000 (overhead) + (session_messages × avg_tokens_per_msg)`. Return: distribution histogram, % of sessions exceeding 4K/8K/16K/32K tokens, mean, median, p95, max |
-| `sessionContentRichness` | For each session (30-min), compute a richness score: `(unique_participants × avg_msg_word_count × message_count) / duration_minutes`. Return: distribution, mean, median. Sessions below the 25th percentile are "low richness" — candidates for skip/quick-tier processing |
+| `sessionContentRichness` | For each session (30-min), compute a richness score: `(unique_participants × avg_msg_word_count × message_count) / duration_minutes`. Return: distribution, mean, median. Sessions below the 25th percentile are "low richness", making them candidates for skip/quick-tier processing |
 | `noiseRatioPerSession` | For each session (30-min), what % of messages are noise (emoji_only, single_word, media_omitted, deleted)? Return: mean, median, distribution. High-noise sessions can have noise stripped before LLM processing |
 | `consecutiveSessionParticipantOverlap` | For each pair of adjacent sessions (30-min), compute Jaccard similarity of participant sets. Return: mean, median, distribution. High overlap (>0.8) means simpler memory retrieval; low overlap means we need smarter profile loading per session |
 | `sessionTokenEstimates` | For each session (30-min), compute: input tokens (overhead + messages), output tokens (600 fixed), prefill time, decode time for each hardware config. Return: per-session time distribution, total time |
@@ -311,8 +312,8 @@ Metrics that help identify which moments in the chat are good candidates for com
 | `rapidExchanges` | Find sequences where 3+ unique senders exchange 5+ messages within a 2-minute window. Record: count of such exchanges, their timestamps, participants, and message count. These back-and-forth moments are natural comic panel candidates |
 | `emotionalKeywords` | Count messages containing strong emotion markers. Categories: **laughter** (`haha`, `hehe`, `lmao`, `lmfao`, `rofl`, `😂`, `🤣`, `💀`), **excitement** (`!!`, `🔥`, `lessgo`, `letsgoo`, `yessss`, `🎉`), **conflict/frustration** (`wtf`, `stfu`, `chup`, `pagal`, `🤬`), **affection** (`❤️`, `🥺`, `love`, `miss`, `pyaar`). Return: per-category counts, per-session density, per-member distribution |
 | `eventMessages` | Messages likely referencing real-life events. Detect by keywords: `trip`, `party`, `exam`, `birthday`, `plan`, `tomorrow`, `weekend`, `movie`, `dinner`, `match`, `college`, `fest`, `meetup`. Return: count, timestamps, which members mentioned them. These are narrative anchors for the comic |
-| `monologues` | Sequences where one person sends 5+ consecutive messages with no one else replying (or only system messages between). Record: count, sender, message count, duration. These could be storytelling moments or rants — both comic-worthy |
-| `questionBursts` | Messages ending with `?` that get 3+ responses within 5 minutes. These are group discussion triggers — good comic panel seeds |
+| `monologues` | Sequences where one person sends 5+ consecutive messages with no one else replying (or only system messages between). Record: count, sender, message count, duration. These could be storytelling moments or rants, both comic-worthy |
+| `questionBursts` | Messages ending with `?` that get 3+ responses within 5 minutes. These are group discussion triggers and good comic panel seeds |
 
 ### 4.11 Memory System Signal Metrics
 
@@ -321,7 +322,7 @@ Metrics that inform the design of the memory system (profiles, relationships, cu
 | Metric | Description |
 |--------|-------------|
 | `repeatedPhrases` | Find 3+ word n-grams (case-insensitive) that appear in 3+ different sessions (30-min) by 2+ different members. These are candidate inside jokes or shared references. Return: phrases sorted by frequency, with session count and member count. Validates whether the Culture Detector prompt is needed |
-| `memberActivityEpochs` | For each member, compute messages-per-week over the chat's lifetime. Detect "phase transitions" — weeks where a member's activity changes by >50% compared to the 4-week rolling average. Return: per-member epoch count, transition timestamps. This tells us how often profile evolution notes need updating |
+| `memberActivityEpochs` | For each member, compute messages-per-week over the chat's lifetime. Detect "phase transitions" (weeks where a member's activity changes by >50% compared to the 4-week rolling average). Return: per-member epoch count, transition timestamps. This tells us how often profile evolution notes need updating |
 | `mentionGraphDensity` | Build the `@⁨Name⁩` directed mention graph. Compute: edge count, density (edges / possible edges), in-degree and out-degree per member, clustering coefficient if possible. Is the graph dense (everyone mentions everyone) or clustered (subgroups)? Informs relationship map complexity |
 | `burstPatterns` | Within each session, compute inter-message time distribution. Identify sub-bursts (sequences of messages with <30s gaps separated by >3min pauses). Return: avg sub-bursts per session, avg sub-burst length. Informs whether we need sub-session splitting for very long sessions |
 
@@ -329,7 +330,7 @@ Metrics that inform the design of the memory system (profiles, relationships, cu
 
 ## 5. Session Segmentation Experiments (`src/sessions.ts`)
 
-This is the **most important section for validating architecture assumptions**. We need to understand how different segmentation strategies produce different session counts and characteristics for this real chat.
+This is the primary section for validating architecture assumptions. We need to understand how different segmentation strategies produce different session counts and characteristics for this real chat.
 
 ### 5.1 Strategy: Inactivity Gap
 
@@ -388,12 +389,12 @@ Record the same `SessionExperimentResult` shape.
 
 ### 5.4 Combined Analysis
 
-After running all experiments, compute a **comparison table** with one row per experiment.
+After running all experiments, compute a comparison table with one row per experiment.
 
-Also compute for the **recommended strategy** (30-min inactivity gap, which is our architecture doc default):
+Also compute for the recommended strategy (30-min inactivity gap, which is our architecture doc default):
 
-- **Token estimates** using the formula from `docs/processing-times.md`:
-  - Input tokens per session: `4000 (overhead) + (avgMessagesPerSession × 5.1)` — 5.1 tok/msg is the measured average from this chat; `× 15` was the pre-benchmark assumption
+- **Token estimates** using the formula from [`processing-times.md`](processing-times.md):
+  - Input tokens per session: `4000 (overhead) + (avgMessagesPerSession × 5.1)`, where 5.1 tok/msg is the measured average from this chat and `× 15` was the pre-benchmark assumption
   - Output tokens per session: `600`
   - Total input tokens: `sessionCount × inputTokensPerSession`
   - Total output tokens: `sessionCount × 600`
@@ -402,8 +403,8 @@ Also compute for the **recommended strategy** (30-min inactivity gap, which is o
   - RTX 3060 + 8B model (prefill: 1200 tok/s, decode: 40 tok/s)
   - CPU-only + 8B model (prefill: 100 tok/s, decode: 10 tok/s)
 - **Estimated cloud cost** at $0.10/1M input + $0.40/1M output (GPT-4.1-nano pricing)
-- **Filterable session count** — how many sessions remain after filtering out sessions with < 5 messages
-- **Estimated optimized time** — apply the 0.3× multiplier from the processing times doc
+- **Filterable session count:** How many sessions remain after filtering out sessions with < 5 messages
+- **Estimated optimized time:** Apply the 0.3× multiplier from the processing times doc
 
 ---
 
@@ -413,19 +414,19 @@ Also compute for the **recommended strategy** (30-min inactivity gap, which is o
 
 - Serve static files from `public/`
 - API endpoints:
-  - `GET /api/parse-info` — parse validation stats
-  - `GET /api/analytics` — all computed analytics (volume, temporal, per-member, social, content, milestones, token/shape, language)
-  - `GET /api/pipeline` — LLM pipeline readiness metrics (context window simulation, session richness, noise ratios, participant overlap)
-  - `GET /api/comic-signals` — comic-worthiness signal metrics (rapid exchanges, emotional keywords, event messages, monologues)
-  - `GET /api/memory-signals` — memory system signal metrics (repeated phrases, activity epochs, mention graph, burst patterns)
-  - `GET /api/sessions` — all session experiment results
-  - `GET /api/sessions/:strategy/:threshold` — detailed session list for a specific experiment (session start/end times, message counts, participants)
+  - `GET /api/parse-info`: Parse validation stats
+  - `GET /api/analytics`: All computed analytics (volume, temporal, per-member, social, content, milestones, token/shape, language)
+  - `GET /api/pipeline`: LLM pipeline readiness metrics (context window simulation, session richness, noise ratios, participant overlap)
+  - `GET /api/comic-signals`: Comic-worthiness signal metrics (rapid exchanges, emotional keywords, event messages, monologues)
+  - `GET /api/memory-signals`: Memory system signal metrics (repeated phrases, activity epochs, mention graph, burst patterns)
+  - `GET /api/sessions`: All session experiment results
+  - `GET /api/sessions/:strategy/:threshold`: Detailed session list for a specific experiment (session start/end times, message counts, participants)
 
-Run parsing and analytics on server startup, cache results in memory. This chat is small enough (~7MB) to hold entirely in memory.
+Run parsing and analytics on server startup, cache results in memory. This chat is small enough (~7MB) to hold in memory.
 
 ### Web UI (`public/`)
 
-A single-page application with tabbed navigation. Use Chart.js or Plotly.js via CDN for charts. The interface should be clean, functional, and readable — this is a data exploration tool, not a production app, but it should still look good.
+A single-page application with tabbed navigation. Use Chart.js or Plotly.js via CDN for charts. Keep the interface clean, functional, and readable; this is a data exploration tool, not a production app.
 
 #### Tab 1: Overview
 
@@ -464,7 +465,7 @@ A single-page application with tabbed navigation. Use Chart.js or Plotly.js via 
 - **Distribution chart:** For a selectable experiment, show the messages-per-session distribution as a bar chart
 - **Avg messages per session vs threshold:** Line chart
 - **Token & time estimates:** For the selected experiment, show estimated processing time for each hardware config and cloud cost
-- **Recommendation highlight:** Visually highlight the 30-min inactivity gap row as the "architecture default" and show whether the real data supports or challenges the assumptions in `docs/processing-times.md`
+- **Recommendation highlight:** Visually highlight the 30-min inactivity gap row as the "architecture default" and show whether the real data supports or challenges the assumptions in [`processing-times.md`](processing-times.md)
 
 #### Tab 6: LLM Pipeline Readiness
 
@@ -584,22 +585,22 @@ Also write this report to `benchmarks/chat-stats/report.json`.
 
 After running the benchmark and reviewing results in the web UI, fill `conclusion.md` with:
 
-1. **Parse Results** — How many messages were actually parsed, any parse errors, what format quirks were encountered
-2. **Chat Profile** — Real stats: members, messages, timespan, messages/day, activity patterns
-3. **Assumption Validation** — Compare real data against the assumptions in `docs/processing-times.md`:
-   - Real avg tokens per message vs assumed 15 tokens — what's the actual number?
+1. **Parse Results:** How many messages were actually parsed, any parse errors, what format quirks were encountered
+2. **Chat Profile:** Real stats (members, messages, timespan, messages/day, activity patterns)
+3. **Assumption Validation:** Compare real data against the assumptions in [`processing-times.md`](processing-times.md):
+   - Real avg tokens per message vs assumed 15 tokens: what is the actual number?
    - Real avg messages per session at 30-min threshold vs assumed 50
    - Real session count vs estimated session count
    - Real % of filterable sessions (< 5 messages)
-   - Real noise message ratio — what % of messages can be stripped before LLM processing?
-4. **Language Analysis** — What's the Hinglish ratio? Does this chat require a multilingual-capable model, or would an English-primary model suffice? Implications for model selection
-5. **Session Strategy Comparison** — Which thresholds produce reasonable session sizes? Is 30 min the right default or should we adjust?
-6. **Context Window Fit** — What % of sessions fit in 4K/8K/16K/32K context windows? What's the minimum context window we should target?
-7. **Session Quality Distribution** — What % of sessions are low-richness (skippable)? What's the realistic filterable ratio when combining low-message-count + low-richness + high-noise filters?
-8. **Comic Potential** — How many rapid exchanges, emotional peaks, event messages, and monologues were detected? Is there enough "interesting" material for comic generation?
-9. **Memory System Viability** — Were inside jokes / repeated phrases detected? How many member activity phase transitions exist? Is the mention graph dense or sparse? What does this mean for the Culture Detector and Profile Updater prompts?
-10. **Revised Time Estimates** — Using real session counts, real tokens/message, real noise ratios, and real filterability, what are the actual expected processing times for this chat?
-11. **Recommendations** — Any adjustments to the architecture doc based on real data
+   - Real noise message ratio: what % of messages can be stripped before LLM processing?
+4. **Language Analysis:** What's the Hinglish ratio? Does this chat require a multilingual-capable model, or would an English-primary model suffice? Implications for model selection
+5. **Session Strategy Comparison:** Which thresholds produce reasonable session sizes? Is 30 min the right default or should we adjust?
+6. **Context Window Fit:** What % of sessions fit in 4K/8K/16K/32K context windows? What's the minimum context window we should target?
+7. **Session Quality Distribution:** What % of sessions are low-richness (skippable)? What's the realistic filterable ratio when combining low-message-count + low-richness + high-noise filters?
+8. **Comic Potential:** How many rapid exchanges, emotional peaks, event messages, and monologues were detected? Is there enough "interesting" material for comic generation?
+9. **Memory System Viability:** Were inside jokes / repeated phrases detected? How many member activity phase transitions exist? Is the mention graph dense or sparse? What does this mean for the Culture Detector and Profile Updater prompts?
+10. **Revised Time Estimates:** Using real session counts, real tokens/message, real noise ratios, and real filterability, what are the actual expected processing times for this chat?
+11. **Recommendations:** Any adjustments to the architecture doc based on real data
 
 ---
 

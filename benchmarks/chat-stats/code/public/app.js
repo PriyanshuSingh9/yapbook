@@ -445,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const actualTokens = analytics.tokenAndShapeMetrics.avgTokensPerMessage;
     const filterablePct = Math.round((recExp.sessionsWithLessThan5Msgs / recExp.sessionCount) * 100);
     document.getElementById('architecture-validation-note').innerHTML = `
-      <strong>Empirical Validation vs docs/processing-times.md:</strong><br>
+      <strong>Empirical Validation vs benchmarks/chat-stats/processing-times.md:</strong><br>
       • Real average message length: <strong>${actualTokens} tokens/msg</strong> (assumed 15) → 66% fewer tokens than estimated!<br>
       • Real 30-min session count: <strong>${recExp.sessionCount} sessions</strong> (avg ${recExp.avgMessagesPerSession} msgs/session).<br>
       • Filterable noise sessions (&lt;5 msgs): <strong>${recExp.sessionsWithLessThan5Msgs} sessions (${filterablePct}%)</strong> can be skipped before LLM processing.<br>
