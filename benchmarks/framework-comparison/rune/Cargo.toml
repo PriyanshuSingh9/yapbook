@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "yapbook-rune-bench"
+version = "0.1.0"
+edition = "2024"
+description = "Rune native UI benchmark harness for Yapbook."
+
+[features]
+default = []
+tooling = ["rune/tooling"]
+frame-profile = ["rune/frame-profile"]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+yapbook-core = { path = "../../../crates/yapbook-core" }
+
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
