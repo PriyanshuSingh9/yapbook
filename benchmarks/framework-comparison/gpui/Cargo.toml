@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "yapbook-gpui-bench"
+version = "0.1.0"
+edition = "2024"
+description = "GPUI-CE native UI benchmark harness for Yapbook."
+
+[features]
+default = []
+test-support = ["gpui/test-support", "gpui_linux/test-support"]
+bench-support = ["gpui/bench-support"]
+
+[dependencies]
+gpui = { package = "gpui-ce", version = "0.3", default-features = false, features = ["font-kit", "wayland", "image-default-formats"] }
+gpui_linux = { package = "gpui_ce_linux", version = "0.3", default-features = false, features = ["wayland"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+yapbook-core = { path = "../../../crates/yapbook-core" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
