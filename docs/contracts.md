@@ -1,6 +1,9 @@
 # Yapbook — Shared Contracts (TS ↔ Rust)
 
-> The typed seam between the Rust core and the React frontend. This document is the **agreement** — both tracks implement against it and keep it in sync.
+> [!NOTE]
+> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared Rust domain types (`AppError`, `Message`, `AnalyticsSummary`, `SessionSummary`) now live in `crates/yapbook-core`, while the Tauri v2 + React baseline lives in `benchmarks/framework-comparison/tauri/`. If a native Rust UI framework (Rune or GPUI) is adopted after evaluation, the IPC/TypeScript seam below will be superseded for native in-process consumption.
+
+> The typed seam between the Rust core and the React frontend. This document is the agreement: both tracks implement against it and keep it in sync.
 > See [Decision D-007](decisions.md#d-007--contracts-manually-authored-types) for why we hand-author types instead of generating them.
 
 ## The Rule
@@ -17,15 +20,15 @@ No silent one-sided changes. If a contract breaks, the failing side is the one t
 
 | Side              | Location (established in Feature P1 / A1)                                                     |
 | :---------------- | :-------------------------------------------------------------------------------------------- |
-| **Rust**          | `src-tauri/src/contracts/` — `pub struct` / `enum` with `serde::{Serialize, Deserialize}`     |
-| **TypeScript**    | `src/types/contracts/` — interfaces mirroring the Rust structs                                |
-| **Mock fixtures** | `src/mocks/` in the frontend, plus the benchmark artifact `benchmarks/chat-stats/report.json` |
+| Rust              | `src-tauri/src/contracts/`: `pub struct` / `enum` with `serde::{Serialize, Deserialize}`      |
+| TypeScript        | `src/types/contracts/`: interfaces mirroring the Rust structs                                 |
+| Mock fixtures     | `src/mocks/` in the frontend, plus the benchmark artifact `benchmarks/chat-stats/report.json` |
 
 Both files are hand-maintained and must stay in sync. There is no code generation (D-007).
 
 ## The Contracts
 
-Each entry lists what the contract carries, who produces/consumes it, which features depend on it, and a draft shape. Drafts are starting points — they evolve as features land, which is exactly why the changelog at the bottom exists.
+Each entry lists what the contract carries, who produces/consumes it, which features depend on it, and a draft shape. Drafts are starting points. They evolve as features land, which is why the changelog at the bottom exists.
 
 ---
 
@@ -43,7 +46,7 @@ Each entry lists what the contract carries, who produces/consumes it, which feat
     | { kind: "inference"; message: string }
     | { kind: "security"; message: string };
   ```
-- **Mock:** none required — `invoke('ping') → 'pong'` is the A1 smoke test, already wrapped by the mock API layer.
+- **Mock:** none required. `invoke('ping') → 'pong'` is the A1 smoke test, already wrapped by the mock API layer.
 
 ---
 
@@ -95,7 +98,7 @@ Each entry lists what the contract carries, who produces/consumes it, which feat
     timestamp: number;
   }
   ```
-- **Rule:** `sourceMessageIds` is only populated after Rust's semantic validator confirms each ID (architecture §5.3 — "the model proposes evidence; the application establishes evidence").
+- **Rule:** `sourceMessageIds` is only populated after Rust's semantic validator confirms each ID (architecture §5.3: "the model proposes evidence; the application establishes evidence").
 
 ---
 
@@ -213,8 +216,14 @@ Each entry lists what the contract carries, who produces/consumes it, which feat
 
 ## Changing a contract
 
-1. **Propose** the change — a quick sync between the two devs, or a PR description.
+1. **Propose** the change via a quick sync between the two devs or a PR description.
 2. **Agree on the shape.** Prefer backwards-compatible changes (add optional fields) over breaking existing ones.
 3. **Land it in one change:** this doc + the Rust type + the TS type.
 4. **Update mock fixtures** the frontend consumes.
 5. **Append to the changelog** below.
+
+---
+
+## Changelog
+
+- **2026-12-07 (D-010):** Extracted the framework-agnostic Rust domain types (`AppError`, `AppResult`, `Message`, `MessageType`, `MessageShape`, `AnalyticsSummary`, `SessionSummary`) into `crates/yapbook-core` at the workspace root, and relocated the Tauri v2 + React baseline to `benchmarks/framework-comparison/tauri/` pending the Rune vs GPUI evaluation.

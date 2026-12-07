@@ -2,11 +2,11 @@
 
 > Architectural decisions, recorded ADR-style (short) so the _why_ survives the _what_.
 > New decisions **append**; existing ones get **superseded**, never silently edited.
-> The tables in [architecture.md §3](architecture.md#3-technology-decisions) and [milestones.md — Waterfall Decisions](milestones.md#waterfall-decisions-made-once-inherited-by-everything) summarize the same choices.
+> The tables in [architecture.md §3](architecture.md#3-technology-decisions) and [milestones.md: Waterfall Decisions](milestones.md#waterfall-decisions-made-once-inherited-by-everything) summarize the same choices.
 
 ## How to record a new decision
 
-If a choice has more than one viable option, it's a decision — record it here. A good rule of thumb: **if you explain "why we use X" more than once, it belongs in this log.**
+If a choice has more than one viable option, it's a decision; record it here. A good rule of thumb: **if you explain "why we use X" more than once, it belongs in this log.**
 
 Template:
 
@@ -36,7 +36,7 @@ Template:
 
 **Decision:** Tauri v2.
 
-**Alternatives rejected:** Electron — 150 MB+ binary and a weaker capability-based security model for IPC.
+**Alternatives rejected:** Electron (150 MB+ binary and a weaker capability-based security model for IPC).
 
 **Consequences:** Rust core + OS webview frontend; every plugin and permission is gated by capability files; ~20 MB installer, ~60 MB RAM. Revisit only if we ever need Node.js runtime features inside the shell.
 
@@ -47,11 +47,11 @@ Template:
 - **Status:** Accepted
 - **Date:** Project kickoff
 
-**Context:** the core must supervise child processes, stream file I/O, own SQLite transactions, and detect hardware — without a heavy runtime.
+**Context:** the core must supervise child processes, stream file I/O, own SQLite transactions, and detect hardware without a heavy runtime.
 
 **Decision:** Rust with the Tokio async runtime.
 
-**Alternatives rejected:** Go and Python — both lack the combination of native OS supervision, zero-runtime binaries, and safe concurrency we need.
+**Alternatives rejected:** Go and Python (both lack the combination of native OS supervision, zero-runtime binaries, and safe concurrency we need).
 
 **Consequences:** all durable state and orchestration live in Rust ("Rust owns durable truth"); CPU-heavy work goes through `tokio::task::spawn_blocking` so the IPC loop never stalls. Revisit per-feature as ergonomic friction appears.
 
@@ -66,7 +66,7 @@ Template:
 
 **Decision:** React 19 with TypeScript, Vite, and TailwindCSS.
 
-**Alternatives rejected:** SvelteKit and Vue — viable but weaker team familiarity and ecosystem momentum for canvas-heavy interactive work.
+**Alternatives rejected:** SvelteKit and Vue (viable, but weaker team familiarity and ecosystem momentum for canvas-heavy interactive work).
 
 **Consequences:** charting via Chart.js/Recharts; interactive comic layouts via HTML5 Canvas/Fabric.js. Vite gives instant HMR inside the Tauri webview.
 
@@ -111,7 +111,7 @@ Template:
 
 **Decision:** v1 image generation via cloud APIs (fal.ai / Replicate Flux) with an automated pre-flight privacy audit; local diffusion is an opt-in v2 feature with a VRAM handover state machine.
 
-**Alternatives rejected:** local-only diffusion — requires ≥ 8 GB VRAM and ≥ 24 GB RAM, excluding most users.
+**Alternatives rejected:** local-only diffusion (requires ≥ 8 GB VRAM and ≥ 24 GB RAM, excluding most users).
 
 **Consequences:** a privacy boundary is non-negotiable: prompts are scrubbed of real names/quotes before dispatch, and a cost governor enforces the per-run ceiling (default $3.00). See [Ashwani's Track](ashwani/milestones.md#feature-a5--cloud-image-gateway-prompt-engine--privacy-anonymizer).
 
@@ -126,7 +126,7 @@ Template:
 
 **Decision:** hand-author the shared types on both sides, with [contracts.md](contracts.md) as the written agreement. No code generation.
 
-**Alternatives rejected:** protobuf / OpenAPI codegen — tooling overhead exceeds manual-sync overhead at this team size.
+**Alternatives rejected:** protobuf / OpenAPI codegen (tooling overhead exceeds manual-sync overhead at this team size).
 
 **Consequences:** a contract change updates the doc + both codebases in one change (the rule in [contracts.md](contracts.md#the-rule)); mock fixtures unblock parallel work.
 
@@ -152,10 +152,25 @@ Template:
 - **Status:** Accepted
 - **Date:** 2026-09
 
-**Context:** The initial design included `Language` classification per message to flag Hinglish chats and guide LLM model selection. However, language metrics add little visual or analytical value for users, and model selection in local-first apps is fundamentally constrained by host system hardware (VRAM, RAM, GPU backend), not chat language. Tools like Odysseus (PewDiePie's local AI agent workspace) select and tune models using system hardware profiles and user-guided handbooks.
+**Context:** The initial design included `Language` classification per message to flag Hinglish chats and guide LLM model selection. Language metrics add little visual or analytical value for users, and model selection in local-first apps is constrained by host system hardware (VRAM, RAM, GPU backend), not chat language. Tools like Odysseus (PewDiePie's local AI agent workspace) select and tune models using system hardware profiles and user-guided handbooks.
 
 **Decision:** Drop `Language` from the `Message` struct and remove `languageMetrics` from the statistical analytics engine. LLM model selection and quantization settings are governed by a host hardware handbook and hardware detection (Feature P6 / P12).
 
 **Alternatives rejected:** Per-message Unicode script and Hinglish dictionary scanning (unnecessary computation and struct overhead for unneeded metrics).
 
 **Consequences:** `Message` struct is leaner. The parser and single-pass accumulator avoid dictionary matching and character classification loops. Model selection remains focused on hardware constraints.
+
+---
+
+## D-010 — Evaluate Native Rust UI Frameworks (Rune vs GPUI) to Replace Tauri v2
+
+- **Status:** Accepted (Evaluation in progress)
+- **Date:** 2026-12-07
+
+**Context:** D-001 and D-003 selected Tauri v2 + React 19 over OS WebView + JSON IPC for the desktop shell. Although Tauri avoids Electron's ~150 MB Chromium bundle, Yapbook's core roadmap targets 1,000+ virtualized session timelines, 126 K-message inspection, 7x24 interactive heatmaps, and a 60+ FPS pan/zoom/drag Comic Studio canvas with 300 DPI export parity. Those targets hit two-process WebView IPC serialization overhead, WebKitGTK/WebView2 platform variance, and duplicate layout and rendering logic between HTML5 Canvas and the native Rust `image` compositor.
+
+**Decision:** Extract the framework-agnostic Rust core engine into a root Cargo workspace crate (`crates/yapbook-core`), move the Tauri v2 + React baseline to `benchmarks/framework-comparison/tauri/`, and evaluate two native GPU-rendered Rust UI frameworks, Rune (`anomalyco/rune`) and GPUI (`gpui-ce`), against Tauri v2 using an identical Yapbook workload benchmark suite (`benchmarks/framework-comparison/`).
+
+**Alternatives rejected:** Staying on Tauri v2 without benchmarking native Rust GPU UI toolkits; migrating blindly to either GPUI or Rune before measuring build times, binary sizes, RSS memory, startup latency, and Yapbook workload frame/scroll performance.
+
+**Consequences:** All domain logic (`AppError`, `Message`, streaming parser, single-pass analytics, session segmenter) now lives in `crates/yapbook-core` with zero UI framework coupling. Once the benchmark comparison identifies the winner between Rune and GPUI, D-001, D-003, and D-007 will be superseded by the selected native Rust UI decision.

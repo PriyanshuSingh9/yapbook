@@ -2,23 +2,25 @@
 
 > Turn group chat histories into comic-book memories.
 
-Yapbook is a privacy-first native desktop application that takes a WhatsApp group chat export and transforms it into illustrated comic book stories -- capturing the moments, dynamics, personalities, and running jokes that make your friend group unique.
+Yapbook is a privacy-first native desktop application that turns WhatsApp group chat exports into illustrated comic book stories.
 
 ---
 
-## Core Invariant
+## Core Invariant & Workspace Status
 
-> **Rust owns durable truth and orchestration. Workers perform computation. React owns presentation and interaction.**
+> Rust owns durable truth and orchestration. Workers perform computation. The UI shell owns presentation and interaction.
+
+Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the repository root is now a Rust Cargo workspace (`Cargo.toml`, `crates/yapbook-core`) containing the framework-agnostic Yapbook core engine (`AppError`, `Message`, streaming WhatsApp parser, single-pass analytics, and 30-minute session segmenter + signal gate). The original Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` alongside native Rust UI harnesses for Rune and GPUI-CE pending the D-010 UI framework evaluation.
 
 ---
 
 ## How It Works
 
-1. **Import** -- Ingest WhatsApp group chat export (`.zip` / `.txt`).
-2. **Streaming Preprocessing** -- Cleans and normalizes messages, builds social interaction heatmaps, and segments conversations into discrete episodes using a 30-minute inactivity boundary.
-3. **LLM Memory & Event Extraction** -- Extracts narrative events, synthesizes evolving member profiles, and tracks running jokes with application-verified source message provenance.
-4. **Comic Studio & Generation** -- Converts events into multi-panel comic scripts, generates consistent character illustrations via reference turnaround sheets, and allows interactive speech bubble layout editing.
-5. **Deterministic Export** -- Renders print-ready 300 DPI multi-page PDF comic books and shareable PNG strips using the native Rust image pipeline.
+1. **Import**: Ingests WhatsApp group chat exports (`.zip` / `.txt`).
+2. **Streaming Preprocessing**: Cleans and normalizes messages, builds social interaction heatmaps, and segments conversations into episodes using a 30-minute inactivity boundary.
+3. **LLM Memory & Event Extraction**: Extracts narrative events, builds member profiles, and tracks running jokes with application-verified source message provenance.
+4. **Comic Studio & Generation**: Converts events into multi-panel comic scripts, generates consistent character illustrations via reference turnaround sheets, and supports interactive speech bubble layout editing.
+5. **Deterministic Export**: Renders print-ready 300 DPI multi-page PDF comic books and PNG strips using the native Rust image pipeline.
 
 ---
 
@@ -26,13 +28,12 @@ Yapbook is a privacy-first native desktop application that takes a WhatsApp grou
 
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
-| **Desktop Shell** | [Tauri v2](https://v2.tauri.app/) | ~20 MB installer, ~60 MB RAM footprint, capability-based IPC security |
-| **Frontend** | React 19, TypeScript, Vite, TailwindCSS | HTML5 Web Canvas / Fabric.js for interactive comic layouts |
-| **Core Engine** | Rust (`tokio`, `rusqlite`, `reqwest`, `serde`) | Process supervisor, pipeline orchestration, state machine, native compositor |
-| **Persistence** | SQLite in WAL mode | Single Database Writer Actor pattern, tiered commit policies, crash-safe state |
-| **Inference Sidecar** | `llama-server` (`llama.cpp`) | Quantized GGUF models (swappable via `ModelManifest` registry) |
-| **Image Generation** | Cloud API (fal.ai / Replicate Flux) + Local Worker | Anonymized prompts, character turnaround reference consistency |
-| **Compositing** | Web Canvas + Rust `image` crate | Interactive preview in browser, print-ready 300 DPI PDF/PNG export in Rust |
+| Core Engine | Rust (`crates/yapbook-core`) | Framework-agnostic `AppError`, `Message`, streaming parser, single-pass analytics, 30-min sessionizer + signal gate; planned Tokio orchestration, `rusqlite`, `reqwest`, native compositor |
+| Desktop UI (Under D-010 Evaluation) | Tauri v2 + React 19 baseline vs Rune vs GPUI-CE | Tauri baseline relocated to `benchmarks/framework-comparison/tauri/`; native GPU-rendered Rust UI candidates evaluated via `benchmarks/framework-comparison/bench.py` |
+| Persistence (Planned) | SQLite in WAL mode | Single Database Writer Actor pattern, tiered commit policies, crash-safe state |
+| Inference Sidecar (Planned) | `llama-server` (`llama.cpp`) | Quantized GGUF models (swappable via `ModelManifest` registry) |
+| Image Generation (Planned) | Cloud API (fal.ai / Replicate Flux) + Local Worker | Anonymized prompts, character turnaround reference consistency |
+| Compositing (Planned) | Interactive Studio Canvas + Rust `image` crate | Interactive comic layout preview paired with print-ready 300 DPI PDF/PNG export in Rust |
 
 ---
 
@@ -40,34 +41,44 @@ Yapbook is a privacy-first native desktop application that takes a WhatsApp grou
 
 ```
 yapbook/
-|-- docs/
-|   |-- architecture.md          # Master system architecture & technical invariants
-|   |-- milestones.md            # Master roadmap (15 features across 5 sprints)
-|   |-- ashwani/
-|   |   `-- milestones.md        # Frontend & Comic Studio roadmap (Ashwani)
-|   |-- priyanshu/
-|   |   `-- milestones.md        # Core Engine & Systems roadmap (Priyanshu)
-|   `-- processing-times.md      # Empirical benchmark processing analysis
+|-- Cargo.toml                         # Root Rust Cargo workspace manifest
+|-- Cargo.lock                         # Root Cargo workspace lockfile
+|-- agents.md                          # Project rules (pnpm-only, zero emojis)
+|-- crates/
+|   `-- yapbook-core/                  # Framework-agnostic Yapbook Rust core crate
+|       |-- Cargo.toml
+|       `-- src/
+|           |-- lib.rs                 # Public core module re-exports
+|           |-- error.rs               # Typed AppError and AppResult
+|           |-- models/                # Message, MessageType, MessageShape
+|           |-- parser/                # Streaming WhatsApp regex parser
+|           |-- analytics/             # Single-pass O(N) statistical analytics engine
+|           |-- sessions/              # 30-min session segmenter + signal gate
+|           `-- workload.rs            # Shared benchmark workload loader
 |-- benchmarks/
-|   `-- chat-stats/              # 126k message benchmark suite & sample dataset
-|-- src/                         # React 19 + TypeScript frontend application
-|   |-- components/              # UI widgets (Charts, Canvas Studio, Dropzone)
-|   |-- pages/                   # View screens (Import, Analytics, Inspector, Studio)
-|   `-- services/                # Tauri IPC bridge & mock data providers
-|-- src-tauri/                   # Rust core engine & Tauri v2 backend
-|   |-- src/
-|   |   |-- commands/            # Tauri IPC command handlers
-|   |   |-- parser/              # Streaming WhatsApp regex parser iterator
-|   |   |-- analytics/           # Single-pass statistical metric accumulator
-|   |   |-- db/                  # SQLite WAL connection & Database Writer Actor
-|   |   |-- supervisor/          # llama-server sidecar process supervisor
-|   |   `-- main.rs              # Application entry point
-|   |-- Cargo.toml               # Rust dependencies
-|   `-- tauri.conf.json          # Tauri capability & window configuration
-|-- public/                      # Static assets & icons
-|-- package.json                 # Node dependencies and scripts
-|-- tsconfig.json                # TypeScript configuration
-`-- vite.config.ts               # Vite bundler configuration
+|   |-- chat-stats/                    # 126k-message empirical benchmark suite
+|   |   |-- benchmark.md               # Benchmark specification
+|   |   |-- conclusion.md              # Empirical findings & validation
+|   |   |-- processing-times.md        # Empirical pipeline processing estimates
+|   |   |-- report.json                # Generated benchmark report JSON
+|   |   `-- code/                      # Standalone pnpm + TypeScript analyzer & web UI
+|   `-- framework-comparison/          # D-010 UI framework evaluation suite
+|       |-- bench.py                   # Automated benchmark runner (Tauri vs Rune vs GPUI-CE)
+|       |-- tauri/                     # Relocated Tauri v2 + React 19 baseline prototype
+|       |-- rune/                      # Rune native Rust UI benchmark harness
+|       `-- gpui/                      # GPUI-CE native Rust UI benchmark harness
+`-- docs/
+    |-- README.md                      # Documentation index & track conventions
+    |-- architecture.md                # Master system architecture & technical invariants
+    |-- milestones.md                  # Master roadmap (15 features across 5 sprints)
+    |-- contracts.md                   # Shared TS/Rust interface agreement
+    |-- decisions.md                   # Architectural decision log (D-001..D-010)
+    |-- setup.md                       # Setup & getting started guide
+    |-- ashwani/
+    |   `-- milestones.md              # Frontend & Comic Studio roadmap (Ashwani)
+    |-- priyanshu/
+    |   `-- milestones.md              # Core Engine & Systems roadmap (Priyanshu)
+    `-- learn/                         # Supporting learning records and lessons
 ```
 
 ---
@@ -76,45 +87,67 @@ yapbook/
 
 ### Prerequisites
 
-- **Node.js**: v20 or higher
-- **pnpm**: v9 or higher (`npm install -g pnpm`)
-- **Rust**: stable toolchain (`rustup default stable`)
-- **Platform Dependencies**:
-  - **Linux**: `libwebkit2gtk-4.1-dev`, `build-essential`, `curl`, `wget`, `file`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
-  - **macOS**: Xcode Command Line Tools
-  - **Windows**: Microsoft C++ Build Tools & WebView2
+- Rust: stable toolchain (`rustup default stable`); nightly toolchain (`+nightly`) is also required for the Rune harness in `benchmarks/framework-comparison/rune/`
+- Python 3 + uv: for running `benchmarks/framework-comparison/bench.py`
+- Node.js (v20+) + pnpm (v9+): for `benchmarks/framework-comparison/tauri/` and `benchmarks/chat-stats/code/`
+- Platform dependencies (for desktop UI builds):
+  - Linux: `libwebkit2gtk-4.1-dev`, `build-essential`, `curl`, `wget`, `file`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
+  - macOS: Xcode Command Line Tools
+  - Windows: Microsoft C++ Build Tools & WebView2
 
-### Installation
+### Core Engine Verification & Testing
 
 ```bash
-# Install frontend dependencies (pnpm only)
-pnpm install
+# Type-check the root Rust workspace (crates/yapbook-core)
+cargo check --workspace
+
+# Run Rust unit & integration tests across the workspace
+cargo test --workspace
 ```
 
-### Development
+### Framework Comparison Benchmark (D-010)
 
 ```bash
-# Run frontend only with Vite (browser dev mode with mock data)
+# Run the automated Tauri v2 vs Rune vs GPUI-CE comparison suite
+uv run python3 benchmarks/framework-comparison/bench.py
+```
+
+### Relocated Tauri v2 + React Prototype
+
+```bash
+cd benchmarks/framework-comparison/tauri
+
+# Install frontend dependencies (pnpm only)
+pnpm install
+
+# Run frontend only with Vite
 pnpm dev
 
-# Run desktop application (Tauri + React + Rust backend)
+# Run TypeScript type check and Vite bundle
+pnpm build
+
+# Run desktop application (Tauri + React + yapbook-core)
 pnpm tauri dev
 ```
 
-### Testing
+### 126k Chat Benchmark Analyzer
 
 ```bash
-# Run Rust unit & integration tests
-cargo test --manifest-path src-tauri/Cargo.toml
-
-# Run TypeScript type check
-pnpm build
+cd benchmarks/chat-stats/code
+pnpm install
+pnpm run dev
 ```
 
 ---
 
 ## Privacy & Security
 
-- **Local-First Processing** -- Chat parsing, analytics calculation, sessionization, and local LLM extraction run entirely offline on the user device.
-- **Strict Privacy Boundary** -- When cloud image generation is enabled, all prompts are anonymized locally before dispatch (`Character A (young man, hoodie, glasses)`). Zero real names, message quotes, or personal identifiers ever leave the computer.
-- **Zero Telemetry on Messages** -- Raw chat files, prompts, and extracted memories are stored exclusively in local SQLite and content-addressed filesystem storage.
+- **Local-First Processing**: Chat parsing, analytics calculation, sessionization, and local LLM extraction run offline on the user device.
+- **Strict Privacy Boundary**: When cloud image generation is enabled, prompts are anonymized locally before dispatch (`Character A (young man, hoodie, glasses)`). No real names, message quotes, or personal identifiers leave the computer.
+- **Zero Telemetry on Messages**: Raw chat files, prompts, and extracted memories are stored only in local SQLite and content-addressed filesystem storage.
+
+---
+
+## Documentation
+
+Start with [docs/README.md](docs/README.md) for the documentation map, [docs/architecture.md](docs/architecture.md) for system invariants, and [docs/decisions.md](docs/decisions.md) for architectural decisions.

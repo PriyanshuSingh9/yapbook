@@ -3,6 +3,8 @@
 > _Turn chat histories into comic-book memories._
 >
 > This is a **living document**. It describes our current best understanding of how Yapbook is structured and why. Sections will evolve as implementation reveals new constraints and opportunities.
+>
+> **Migration Note (D-010):** We are actively evaluating replacing the Tauri v2 + React WebView shell described below with a native GPU-rendered Rust UI framework (Rune or GPUI). The shared core logic now lives in `crates/yapbook-core`, and the Tauri baseline has been moved to `benchmarks/framework-comparison/tauri/` alongside the Rune and GPUI benchmark harnesses.
 
 ---
 
@@ -12,26 +14,26 @@ These terms have precise meanings throughout the documentation. Use them consist
 
 | Term              | Definition                                                                                                                                                         |
 | :---------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Message**       | A single parsed line from the WhatsApp export — one sender, one timestamp, one content body.                                                                       |
-| **Session**       | A contiguous burst of messages bounded by a 30-minute inactivity gap. The atomic unit of LLM processing.                                                           |
-| **Observation**   | A raw factual note extracted from a session (e.g. "Priyanshu suggested Manali trip").                                                                              |
-| **Event**         | A validated, narrative-worthy moment synthesized from one or more observations. Carries provenance links to source messages.                                       |
-| **Memory**        | An evolving profile document — member personalities, running jokes, group culture — built incrementally from events over time.                                     |
-| **Storyboard**    | A structured 3–6 panel comic script generated from selected events, with scene descriptions, character placements, and dialogue.                                   |
-| **Panel**         | One frame of a comic strip — a rendered image with speech bubbles and composition metadata.                                                                        |
-| **Run**           | A complete pipeline execution from ingestion through comic output, isolated under a project and uniquely identified.                                               |
-| **Provenance**    | The traceable chain linking any artifact (event, memory, panel) back to the specific source messages that substantiated it.                                        |
-| **ModelManifest** | A configuration entry defining an LLM model — name, file hash, context window, recommended GPU offload. Swapping models means updating the manifest, not the code. |
+| Message       | A single parsed line from the WhatsApp export: one sender, one timestamp, and one content body.                                                                    |
+| Session       | A contiguous burst of messages bounded by a 30-minute inactivity gap. The atomic unit of LLM processing.                                                           |
+| Observation   | A raw factual note extracted from a session (e.g. "Priyanshu suggested Manali trip").                                                                              |
+| Event         | A validated, narrative-worthy moment synthesized from one or more observations. Carries provenance links to source messages.                                       |
+| Memory        | An evolving profile document (member personalities, running jokes, group culture) built incrementally from events over time.                                       |
+| Storyboard    | A structured 3–6 panel comic script generated from selected events, with scene descriptions, character placements, and dialogue.                                   |
+| Panel         | One frame of a comic strip: a rendered image with speech bubbles and composition metadata.                                                                         |
+| Run           | A complete pipeline execution from ingestion through comic output, isolated under a project and uniquely identified.                                               |
+| Provenance    | The traceable chain linking any artifact (event, memory, panel) back to the specific source messages that substantiated it.                                        |
+| ModelManifest | A configuration entry defining an LLM model (name, file hash, context window, recommended GPU offload). Swapping models means updating the manifest, not the code. |
 
 ---
 
 ## 1. System Overview & Core Invariants
 
-Yapbook is a **local AI data-processing pipeline wrapped in a desktop shell**. The UI does not perform heavy computation; it controls a pipeline of streaming ingestion, persistence, inference supervision, event extraction, memory synthesis, storyboard generation, image rendering, and composition.
+Yapbook is a local AI data-processing pipeline wrapped in a desktop shell. The UI does not perform heavy computation; it controls a pipeline of streaming ingestion, persistence, inference supervision, event extraction, memory synthesis, storyboard generation, image rendering, and composition.
 
 ### The Cardinal Rule
 
-> **Rust owns durable truth and orchestration. Workers perform computation. React owns presentation and interaction.**
+> Rust owns durable truth and orchestration. Workers perform computation. React owns presentation and interaction.
 
 Rust tracks pipeline state, job durability, process lifecycles, and artifact provenance. Workers (`llama-server`, Python diffusion workers, or cloud image APIs) are treated as stateless execution units that consume structured inputs and return structured outputs. React renders what Rust tells it to render and sends user intent back over IPC.
 
@@ -117,15 +119,15 @@ These are the foundational choices. Each was made once so that every downstream 
 
 | Layer             | Technology                                          | Why This Over Alternatives                                                                                                                                                                        |
 | :---------------- | :-------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Desktop Shell** | **Tauri v2**                                        | ~20 MB binary, ~60 MB RAM. Native OS Webviews. Strict capability-based IPC — critical for private chat data. Electron would be 150 MB+ and lack the security model.                               |
-| **Frontend**      | **React 19 + TypeScript + Vite + TailwindCSS**      | High dev velocity, component ecosystem, instant hot-module reload. Chart.js for analytics, HTML5 Web Canvas for interactive comic layouts.                                                        |
-| **Contracts**     | **Developer-Authored TypeScript & Rust Interfaces** | Single source of truth across the frontend/backend boundary. No codegen — types are maintained manually by both developers.                                                                       |
-| **Core Engine**   | **Rust** (`tokio`, `rusqlite`, `reqwest`, `serde`)  | Native OS supervision, streaming file I/O, SQLite transactions, child process supervision, GPU lifecycle, and hardware detection. The only language that gives us all of these without a runtime. |
-| **Persistence**   | **SQLite (WAL Mode) via `rusqlite`**                | Single-file durable database. **Single Database Writer Actor** + independent read connections to eliminate `SQLITE_BUSY` lock contention.                                                         |
-| **Storage**       | **Content-Addressed File Store (`artifacts/`)**     | Deduplicated, immutable artifacts indexed by SHA-256 hash, paired with run manifests for reproducibility.                                                                                         |
-| **LLM Inference** | **`llama-server` (llama.cpp)**                      | Standalone C++ binary managed as a Tauri sidecar on `localhost` HTTP. Model-agnostic GGUF runner. v1 default: **Qwen 2.5 7B Q4_K_M**; swappable via `ModelManifest`.                              |
-| **Image Engine**  | **Hybrid: Cloud API + Local Diffusion**             | V1: Anonymized prompts to cloud API (fal.ai / Replicate Flux). V2: Local ComfyUI Python sidecar with IP-Adapter conditioning for character consistency.                                           |
-| **Compositor**    | **Web Canvas (Preview) + Rust `image` (Export)**    | Canvas for real-time layout adjustments; Rust pipeline for high-resolution 300 DPI PNG/PDF export.                                                                                                |
+| Desktop Shell | Tauri v2 | ~20 MB binary, ~60 MB RAM, and native OS Webviews. Strict capability-based IPC protects private chat data; Electron would be 150 MB+ and lack that security model. |
+| Frontend | React 19 + TypeScript + Vite + TailwindCSS | High dev velocity, component ecosystem, instant hot-module reload. Chart.js for analytics, HTML5 Web Canvas for interactive comic layouts. |
+| Contracts | Developer-Authored TypeScript & Rust Interfaces | Single source of truth across the frontend/backend boundary. No codegen; types are maintained manually by both developers. |
+| Core Engine | Rust (`tokio`, `rusqlite`, `reqwest`, `serde`) | Native OS supervision, streaming file I/O, SQLite transactions, child process supervision, GPU lifecycle, and hardware detection. No other language offers all of these without a runtime. |
+| Persistence | SQLite (WAL Mode) via `rusqlite` | Single-file durable database. Single Database Writer Actor + independent read connections to eliminate `SQLITE_BUSY` lock contention. |
+| Storage | Content-Addressed File Store (`artifacts/`) | Deduplicated, immutable artifacts indexed by SHA-256 hash, paired with run manifests for reproducibility. |
+| LLM Inference | `llama-server` (llama.cpp) | Standalone C++ binary managed as a Tauri sidecar on `localhost` HTTP. Model-agnostic GGUF runner. v1 default: Qwen 2.5 7B Q4_K_M; swappable via `ModelManifest`. |
+| Image Engine | Hybrid: Cloud API + Local Diffusion | V1: Anonymized prompts to cloud API (fal.ai / Replicate Flux). V2: Local ComfyUI Python sidecar with IP-Adapter conditioning for character consistency. |
+| Compositor | Web Canvas (Preview) + Rust `image` (Export) | Canvas for real-time layout adjustments; Rust pipeline for high-resolution 300 DPI PNG/PDF export. |
 
 ---
 
@@ -175,13 +177,13 @@ flowchart TD
 
 The parser does not load the entire file into memory. It exposes a `BufRead`-backed iterator that yields messages one-by-one. As messages are yielded, they feed simultaneously into three sinks:
 
-1. **Database Writer Actor** — batched 500–1000 messages per transaction.
-2. **Analytics Accumulator** — updating running counts, histograms, matrices in a single O(N) pass.
-3. **Session Segmenter** — detecting 30-minute inactivity boundaries.
+1. Database Writer Actor: batches 500–1000 messages per transaction.
+2. Analytics Accumulator: updates running counts, histograms, and matrices in a single O(N) pass.
+3. Session Segmenter: detects 30-minute inactivity boundaries.
 
 This keeps peak memory under 10 MB even on million-message exports.
 
-**Note on token estimation**: The parser computes `estimated_tokens = char_count / 4.0` as a rough heuristic. This approximation is tuned for English text and will undercount for Devanagari/Hinglish content where characters tokenize differently. The empirical benchmarks in [processing-times.md](processing-times.md) use measured token counts (5.1 tok/msg average) rather than this formula for their calculations.
+**Note on token estimation**: The parser computes `estimated_tokens = char_count / 4.0` as a rough heuristic. This approximation is tuned for English text and will undercount for Devanagari/Hinglish content where characters tokenize differently. The empirical benchmarks in [processing-times.md](../benchmarks/chat-stats/processing-times.md) use measured token counts (5.1 tok/msg average) rather than this formula for their calculations.
 
 ### 5.2 Robust Signal Gate
 
@@ -197,31 +199,31 @@ Sessions pass through if `Count ≥ 5 AND Score ≥ P25`. This filters out ~42% 
 
 > _"The model proposes evidence; the application establishes evidence."_
 
-When the LLM extracts events and proposes `source_message_ids: [1042, 1045]`, the Rust semantic validator cross-checks every ID against the actual session message set in SQLite before committing the event. Invalid IDs are rejected. This means every event in the database is backed by verifiable source messages — the LLM cannot hallucinate provenance.
+When the LLM extracts events and proposes `source_message_ids: [1042, 1045]`, the Rust semantic validator cross-checks every ID against the actual session message set in SQLite before committing the event. Invalid IDs are rejected. This means every event in the database is backed by verifiable source messages; the LLM cannot hallucinate provenance.
 
 ### 5.4 Tiered Database Commit Policy
 
 A blanket commit policy causes either UI latency or disk thrashing. Yapbook uses a tiered approach:
 
-| Data Type                          | Commit Policy                | `PRAGMA synchronous` | Durability Guarantee               |
-| :--------------------------------- | :--------------------------- | :------------------- | :--------------------------------- |
-| **Chat Ingestion**                 | Batched 500–1000 msgs / txn  | `NORMAL`             | High throughput; re-parse on crash |
-| **Analytics Report**               | Single atomic transaction    | `NORMAL`             | All-or-nothing consistency         |
-| **Job State Transitions**          | Immediate single transaction | `FULL`               | Survives immediate power loss      |
-| **Extracted Events / Storyboards** | Batched 10 items or 1.0 s    | `FULL`               | Crash-safe checkpoints             |
-| **User Canvas Edits**              | Debounced 200 ms             | `NORMAL`             | Zero UI stutter during dragging    |
+| Data Type | Commit Policy | `PRAGMA synchronous` | Durability Guarantee |
+| :--- | :--- | :--- | :--- |
+| Chat Ingestion | Batched 500–1000 msgs / txn | `NORMAL` | High throughput; re-parse on crash |
+| Analytics Report | Single atomic transaction | `NORMAL` | All-or-nothing consistency |
+| Job State Transitions | Immediate single transaction | `FULL` | Survives immediate power loss |
+| Extracted Events / Storyboards | Batched 10 items or 1.0 s | `FULL` | Crash-safe checkpoints |
+| User Canvas Edits | Debounced 200 ms | `NORMAL` | Zero UI stutter during dragging |
 
 ### 5.5 LLM Concurrency Model
 
 `llama-server` supports configurable parallel KV cache slots (`--parallel N`). The Tokio channel dispatcher also has a configurable concurrency limit (N = 1, 2, 4).
 
-**These two values must match.** If the dispatcher sends 4 concurrent HTTP requests but `llama-server` only has 2 KV slots, requests queue at the HTTP layer with unpredictable backpressure and degraded throughput. The supervisor should configure both values from the same source — the `ModelManifest` specifies `recommended_parallel_slots` based on available VRAM.
+**These two values must match.** If the dispatcher sends 4 concurrent HTTP requests but `llama-server` only has 2 KV slots, requests queue at the HTTP layer with unpredictable backpressure and degraded throughput. The supervisor should configure both values from the same source: `ModelManifest` specifies `recommended_parallel_slots` based on available VRAM.
 
 ### 5.6 Character Consistency & Privacy
 
 Characters are bootstrapped from textual archetypes into visual turnaround reference sheets, cached in the content-addressed store, and used to condition all subsequent panel generation via IP-Adapter or prompt-based conditioning.
 
-Before any payload is sent to cloud image APIs, an automated pre-flight audit asserts that **zero** real participant names, exact quotes, or personal identifiers exist in the prompt. Only anonymized visual descriptors are dispatched.
+Before any payload is sent to cloud image APIs, an automated pre-flight audit asserts that zero real participant names, exact quotes, or personal identifiers exist in the prompt. Only anonymized visual descriptors are dispatched.
 
 ### 5.7 Content-Addressed Artifact Store
 
@@ -255,6 +257,8 @@ SQLite schemas will evolve as features are added. The migration strategy:
 ---
 
 ## 7. Dependency Graph
+
+> **Note (D-010):** This graph depicts the original Tauri v2 (`P1`/`A1`) shell and React track seam. During the active [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2) UI shell evaluation, the extracted Rust core (`P2`/`P3`/`P5` prototypes) lives in `crates/yapbook-core` and the shell layer is being evaluated across Tauri v2, Rune, and GPUI in `benchmarks/framework-comparison/`.
 
 ```mermaid
 graph TD

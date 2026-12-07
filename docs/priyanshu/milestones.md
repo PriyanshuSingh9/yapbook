@@ -1,5 +1,8 @@
 # Priyanshu's Track — Core Engine, Rust & Pipeline
 
+> [!NOTE]
+> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the framework-agnostic Rust core (`AppError`, `Message`, streaming parser, single-pass analytics, session segmenter) now lives in `crates/yapbook-core` at the root Cargo workspace, while the Tauri v2 + React baseline from P1 was moved to `benchmarks/framework-comparison/tauri/` during the Rune vs GPUI evaluation.
+
 > This is Priyanshu's development roadmap for Yapbook. It focuses on building the native Rust engine, SQLite persistence, LLM supervision, data pipeline state machines, artifact storage, and the high-res native compositor.
 >
 > For full problem descriptions, requirements, and architectural context, see the [Master Roadmap](../milestones.md) and [Architecture](../architecture.md). For the Image Generation Pipeline & Visual Experience, see [Ashwani's Track](../ashwani/milestones.md).
@@ -55,7 +58,7 @@ Test 100 % of Rust code with `cargo test` and CLI integration harnesses. You do 
 
 ## Feature P1 — Tauri v2 Core Setup, IPC Bridge & Security
 
-> Master roadmap reference: [Feature 1 — Foundation & Tauri v2 Shell](../milestones.md#feature-1--foundation--tauri-v2-shell)
+> Master roadmap reference: [Feature 1: Foundation & Tauri v2 Shell](../milestones.md#feature-1--foundation--tauri-v2-shell)
 
 ### What You're Building
 
@@ -98,7 +101,7 @@ The Rust application core: Tauri v2 project structure, async Tokio runtime, IPC 
 
 ## Feature P2 — Streaming Iterator WhatsApp Parser
 
-> Master roadmap reference: [Feature 2 — Streaming WhatsApp Parser](../milestones.md#feature-2--streaming-whatsapp-parser)
+> Master roadmap reference: [Feature 2: Streaming WhatsApp Parser](../milestones.md#feature-2--streaming-whatsapp-parser)
 
 ### What You're Building
 
@@ -109,7 +112,7 @@ A high-throughput streaming parser that yields messages one-by-one from a WhatsA
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
 | Iterator vs collect | `Iterator<Item = Result<Message, ParseError>>` | `Vec<Message>` in memory | Iterator keeps memory < 10 MB; Vec would consume hundreds of MB on large exports |
-| Date format detection | Heuristic regex (auto-detect 12/24h, EU/US) | User-selected format dropdown | WhatsApp exports vary by locale — heuristic avoids forcing the user to choose |
+| Date format detection | Heuristic regex (auto-detect 12/24h, EU/US) | User-selected format dropdown | WhatsApp exports vary by locale, so a heuristic avoids forcing the user to choose |
 | Token estimation | `char_count / 4.0` (rough heuristic) | Actual tokenizer (accurate but adds a dependency) | Heuristic is fine for priority sorting; empirical measurements are used for time estimates |
 
 ### Core Data Structure
@@ -149,11 +152,11 @@ pub struct Message {
 
 ## Feature P3 — Statistical Analytics & Social Metric Engine
 
-> Master roadmap reference: [Feature 3 — Statistical Analytics Engine](../milestones.md#feature-3--statistical-analytics-engine)
+> Master roadmap reference: [Feature 3: Statistical Analytics Engine](../milestones.md#feature-3--statistical-analytics-engine)
 
 ### What You're Building
 
-Deterministic analytics engine computing statistical metric categories in a single O(N) pass. No LLM involved — pure stats.
+Deterministic analytics engine computing statistical metric categories in a single O(N) pass, using pure statistics without an LLM.
 
 ### Key Decisions to Make
 
@@ -187,7 +190,7 @@ Deterministic analytics engine computing statistical metric categories in a sing
 
 ## Feature P4 — SQLite WAL Persistence & Tiered Database Actor
 
-> Master roadmap reference: [Feature 5 — SQLite WAL Persistence & Database Actor](../milestones.md#feature-5--sqlite-wal-persistence--database-actor)
+> Master roadmap reference: [Feature 5: SQLite WAL Persistence & Database Actor](../milestones.md#feature-5--sqlite-wal-persistence--database-actor)
 
 ### What You're Building
 
@@ -197,9 +200,9 @@ The durability layer. All pipeline state goes through a single writer actor over
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Write concurrency | Single Writer Actor (`mpsc` channel) | Connection pool with mutex | Actor eliminates `SQLITE_BUSY` entirely — no lock contention |
+| Write concurrency | Single Writer Actor (`mpsc` channel) | Connection pool with mutex | Actor eliminates `SQLITE_BUSY` with zero lock contention |
 | Commit granularity | Tiered per data type (see [architecture](../architecture.md#54-tiered-database-commit-policy)) | One-size-fits-all `FULL` sync | Tiered gives 5× ingestion throughput while preserving durability for critical state |
-| Migration system | `schema_version` table + ordered SQL scripts | ORM migration tool | Keep it simple — manual SQL scripts with version tracking |
+| Migration system | `schema_version` table + ordered SQL scripts | ORM migration tool | Manual SQL scripts with version tracking keep the migration path simple |
 
 ### Core Schema (Initial)
 
@@ -239,7 +242,7 @@ CREATE TABLE jobs (
 );
 ```
 
-See [architecture.md](../architecture.md#7-data-migration--schema-evolution) for the migration strategy as new tables are added.
+See [architecture.md](../architecture.md#6-data-migration--schema-evolution) for the migration strategy as new tables are added.
 
 ### How to Verify
 
@@ -251,7 +254,7 @@ See [architecture.md](../architecture.md#7-data-migration--schema-evolution) for
 
 ## Feature P5 — Session Segmenter & Robust Signal Gate
 
-> Master roadmap reference: [Feature 6 — Session Segmenter & Signal Gate](../milestones.md#feature-6--session-segmenter--signal-gate)
+> Master roadmap reference: [Feature 6: Session Segmenter & Signal Gate](../milestones.md#feature-6--session-segmenter--signal-gate)
 
 ### What You're Building
 
@@ -261,8 +264,8 @@ The algorithm that divides the message stream into conversational episodes and s
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Inactivity gap | Fixed 30 min | Adaptive (vary by time-of-day) | Start with fixed; adaptive adds complexity with unclear benefit — measure later |
-| Monologue handling | Bonus multiplier (1.5×) for single-speaker storytelling | Penalize single-speaker sessions | Monologues are often the most narrative-rich content — don't filter them out |
+| Inactivity gap | Fixed 30 min | Adaptive (vary by time-of-day) | Start with fixed; adaptive adds complexity with unclear benefit, so measure later |
+| Monologue handling | Bonus multiplier (1.5×) for single-speaker storytelling | Penalize single-speaker sessions | Monologues often contain strong narrative content and should not be filtered out |
 | Threshold | Count ≥ 5 AND Score ≥ P25 | Fixed score cutoff | P25 is relative to the dataset; fixed cutoffs fail on different-sized groups |
 
 ### Signal Gate Formula
@@ -282,20 +285,20 @@ The `max(DurationMins, 1.0)` smoothing prevents divide-by-zero on sub-minute bur
 
 ## Feature P6 — llama-server Supervisor & Model Manifest Registry
 
-> Master roadmap reference: [Feature 7 — llama-server Sidecar Supervisor](../milestones.md#feature-7--llama-server-sidecar-supervisor)
+> Master roadmap reference: [Feature 7: llama-server Sidecar Supervisor](../milestones.md#feature-7--llama-server-sidecar-supervisor)
 
 ### What You're Building
 
-The process manager for the LLM inference sidecar. It needs to detect hardware, pick the right model configuration, spawn `llama-server`, verify health, and guarantee no orphaned processes.
+The process manager for the LLM inference sidecar. It needs to detect hardware, pick the right model configuration, spawn `llama-server`, verify health, and prevent orphaned processes.
 
 ### Key Decisions to Make
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Model definition | `ModelManifest` registry (config-driven) | Hardcoded model name | Manifest makes switching models a config change — essential for testing multiple models |
+| Model definition | `ModelManifest` registry (config-driven) | Hardcoded model name | Manifest makes switching models a config change, which is needed for testing multiple models |
 | Process binding | OS Job Objects (Windows) / Process Groups (Unix) | `tokio::process::Child` drop handler | OS-level binding survives parent crashes; drop handler doesn't |
 | Health checking | Poll `GET /health` with 60 s timeout | Assume ready after N seconds | Polling is deterministic; fixed delay is fragile on slow hardware |
-| Concurrency slots | `--parallel N` from manifest, matching dispatcher concurrency | Hardcoded | Must match dispatcher — see [architecture](../architecture.md#55-llm-concurrency-model) |
+| Concurrency slots | `--parallel N` from manifest, matching dispatcher concurrency | Hardcoded | Must match dispatcher; see [architecture](../architecture.md#55-llm-concurrency-model) |
 
 ### How to Verify
 
@@ -308,7 +311,7 @@ The process manager for the LLM inference sidecar. It needs to detect hardware, 
 
 ## Feature P7 — Parallel Event Extraction & Provenance Validation
 
-> Master roadmap reference: [Feature 8 — Event Extraction & Provenance Validation](../milestones.md#feature-8--event-extraction--provenance-validation)
+> Master roadmap reference: [Feature 8: Event Extraction & Provenance Validation](../milestones.md#feature-8--event-extraction--provenance-validation)
 
 ### What You're Building
 
@@ -319,7 +322,7 @@ The prompt execution engine that sends high-signal sessions to `llama-server`, p
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
 | Output format | JSON Schema grammar constraint on `llama-server` | Free-text + regex parsing | Grammar constraint eliminates most parse errors at the source |
-| Provenance | Application-verified (every ID checked in SQLite) | Trust LLM citations | LLMs hallucinate citations — verification is non-negotiable |
+| Provenance | Application-verified (every ID checked in SQLite) | Trust LLM citations | LLMs hallucinate citations, so verification is mandatory |
 | Failure policy | Retry → low-temp retry → 1-line deterministic fallback | Drop invalid sessions | Never drop data; always produce at least a minimal summary |
 
 ### Fallback Chain
@@ -332,14 +335,14 @@ The prompt execution engine that sends high-signal sessions to `llama-server`, p
 
 - Build a golden eval fixture of 20 representative sessions
 - ≥ 90 % direct valid extraction on first attempt
-- 100 % coverage — remaining edge cases trigger fallback cleanly
+- 100 % coverage: remaining edge cases trigger fallback cleanly
 - 0 committed events with invalid `source_message_ids`
 
 ---
 
 ## Feature P8 — Chronological Memory Synthesis
 
-> Master roadmap reference: [Feature 9 — Memory Synthesis](../milestones.md#feature-9--memory-synthesis)
+> Master roadmap reference: [Feature 9: Memory Synthesis](../milestones.md#feature-9--memory-synthesis)
 
 ### What You're Building
 
@@ -363,7 +366,7 @@ The stage that processes extracted events in chronological order to build evolvi
 
 ## Feature P9 — Storyboard Script Planner & Narrative Generator
 
-> Master roadmap reference: [Feature 10 — Storyboard Script Generator](../milestones.md#feature-10--storyboard-script-generator)
+> Master roadmap reference: [Feature 10: Storyboard Script Generator](../milestones.md#feature-10--storyboard-script-generator)
 
 ### What You're Building
 
@@ -374,13 +377,13 @@ The narrative planner that selects the most memorable events and converts them i
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
 | Moment selection | Scoring algorithm (multi-member presence, emotion, humor) | Manual user selection | Start with scoring; add user curation later as a feature |
-| Dialogue adaptation | LLM rewrites chat into punchy comic speech | Use raw chat text verbatim | Raw chat is too long/messy for speech bubbles — adaptation is necessary |
+| Dialogue adaptation | LLM rewrites chat into punchy comic speech | Use raw chat text verbatim | Raw chat is too long and messy for speech bubbles, so adaptation is necessary |
 | Panel count | 3–6 per storyboard | Fixed 4 panels | Variable allows the story to breathe; some moments are 3 panels, some are 6 |
 
 ### How to Verify
 
 - Generated storyboards are valid JSON matching the schema
-- Dialogue reads naturally as comic speech — not raw chat dumps
+- Dialogue reads naturally as comic speech, not raw chat dumps
 - Panel count falls within 3–6 range
 - Storyboards saved to SQLite and content-addressed artifact store
 
@@ -423,7 +426,7 @@ The backend storage and persistence system for all generated image assets (chara
 
 ## Feature P11 — Native Rust Compositor & High-Res Export
 
-> Master roadmap reference: [Feature 13 — Compositor & High-Res Export](../milestones.md#feature-13--compositor--high-res-export)
+> Master roadmap reference: [Feature 13: Compositor & High-Res Export](../milestones.md#feature-13--compositor--high-res-export)
 
 ### What You're Building
 
@@ -464,7 +467,7 @@ The model download system with pause/resume support and the CI/CD pipeline that 
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Download strategy | Chunked streaming with byte-range resume (`reqwest`) | Single GET (no resume) | 4.5 GB file on unstable connections — resume is essential |
+| Download strategy | Chunked streaming with byte-range resume (`reqwest`) | Single GET (no resume) | Resume is required for a 4.5 GB file over unstable connections |
 | CI platform | GitHub Actions matrix | Manual builds | Automation is non-negotiable for 3 target platforms |
 
 ### Build Matrix

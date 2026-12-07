@@ -1,6 +1,9 @@
 # Ashwani's Track — Frontend, UI/UX, Studio Canvas & Image Generation
 
-> This is Ashwani's dedicated development roadmap for Yapbook. It focuses on building high-polish React interfaces, interactive charts, the comic editor studio, and **owning the complete Image Generation Pipeline** (character consistency, cloud diffusion gateway, prompt synthesis, and art styles).
+> [!NOTE]
+> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared Rust core now lives in `crates/yapbook-core`, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while Rune and GPUI are benchmarked as native Rust UI candidates.
+
+> This is Ashwani's development roadmap for Yapbook. It covers building the React interfaces, interactive charts, the comic editor studio, and owning the complete image generation pipeline (character consistency, cloud diffusion gateway, prompt synthesis, and art styles).
 >
 > For system context and core engine dependencies, see the [Master Roadmap](../milestones.md) and [Architecture](../architecture.md).
 
@@ -30,8 +33,8 @@
   - Character visual archetype synthesis & turnaround reference sheets.
   - Image generation provider gateway (fal.ai / Replicate / Flux / SDXL).
   - Visual prompt engineering, camera staging, and art style preset engine.
-  - Pre-flight privacy anonymizer (ensuring zero real names or PII leak to cloud APIs).
-  - Studio re-roll workflow, single-panel regenerating, and cost governor.
+  - Pre-flight privacy anonymizer (strips real names and PII before cloud API calls).
+  - Studio re-roll workflow, single-panel regeneration, and cost governor.
 
 ### Core Invariant
 
@@ -56,7 +59,7 @@ You do **not** need to wait for Priyanshu's Rust backend to build your UI or ima
 
 ## Feature A1 — Desktop Shell UI & Layout Scaffold
 
-> Master roadmap reference: [Feature 1 — Foundation & Tauri v2 Shell](../milestones.md#feature-1--foundation--tauri-v2-shell)
+> Master roadmap reference: [Feature 1: Foundation & Tauri v2 Shell](../milestones.md#feature-1--foundation--tauri-v2-shell)
 
 ### What You're Building
 
@@ -68,7 +71,7 @@ The application shell: frameless window controls, collapsible navigation sidebar
 | :--- | :--- | :--- | :--- |
 | Sidebar behavior | Collapsible with icon-only compact mode | Always visible full-width | Try both; measure how much viewport space is lost on 1366×768 screens |
 | View transitions | Animated fade/slide between tabs | Instant swap (no animation) | If animation feels sluggish on low-end Webview, remove it |
-| Toast notifications | Non-intrusive bottom-right stack | Modal dialogs | Modals block interaction — avoid unless the notification is truly critical |
+| Toast notifications | Non-intrusive bottom-right stack | Modal dialogs | Modals block interaction, so avoid them unless the notification is critical |
 
 ### What to Build
 
@@ -91,11 +94,11 @@ The application shell: frameless window controls, collapsible navigation sidebar
 
 ## Feature A2 — Interactive Analytics & Group Dashboard UI
 
-> Master roadmap reference: [Feature 4 — Analytics Dashboard UI](../milestones.md#feature-4--analytics-dashboard-ui)
+> Master roadmap reference: [Feature 4: Analytics Dashboard UI](../milestones.md#feature-4--analytics-dashboard-ui)
 
 ### What You're Building
 
-The visual analytics suite. This is the first thing users see after importing a chat — it needs to immediately communicate value and feel responsive.
+The visual analytics suite. This is the first screen users see after importing a chat, so it needs to load fast, present data clearly, and feel responsive.
 
 ### Key Decisions to Make
 
@@ -129,7 +132,7 @@ The visual analytics suite. This is the first thing users see after importing a 
 
 ### What You're Building
 
-An interactive explorer where users inspect detected sessions, view extracted events, and trace any comic moment back to its exact source WhatsApp messages. This is the provenance UI — it builds trust by showing users how AI conclusions connect to real conversation.
+An interactive explorer where users inspect detected sessions, view extracted events, and trace any comic moment back to its exact source WhatsApp messages. This is the provenance UI, showing users how AI conclusions connect to real conversation.
 
 ### Key Decisions to Make
 
@@ -159,7 +162,7 @@ An interactive explorer where users inspect detected sessions, view extracted ev
 
 ## Feature A4 — Character Visual Archetypes & Consistency System
 
-> Master roadmap reference: [Feature 11 — Character Bootstrapping & Image Pipeline](../milestones.md#feature-11--character-bootstrapping--image-pipeline)
+> Master roadmap reference: [Feature 11: Character Bootstrapping & Image Pipeline](../milestones.md#feature-11--character-bootstrapping--image-pipeline)
 
 ### The Problem
 
@@ -194,16 +197,16 @@ LLM Member Profile (Priyanshu's Memory Synthesis)
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Consistency Method | Visual turnaround sheet + image-conditioned IP-Adapter / Flux reference | Pure text prompt repetition ("boy with green hoodie...") | Pure text drifts significantly across different angles and lighting; reference sheet anchors facial structure |
-| Archetype Editing | Allow user to tweak character appearance in UI (hair color, clothing, glasses) | Auto-generate only (no edit) | Users love customizing how their friends look before generating the comic |
-| Art Style Presets | Curated Style Tokens (Comic, Webtoon, Manga, Noir, Cartoon) | Free-form user style prompt | Curated presets guarantee high quality; free-form prompts often produce chaotic panel mixes |
+| Consistency Method | Visual turnaround sheet + image-conditioned IP-Adapter / Flux reference | Pure text prompt repetition ("boy with green hoodie...") | Pure text drifts across different angles and lighting; the reference sheet anchors facial structure |
+| Archetype Editing | Allow user to tweak character appearance in UI (hair color, clothing, glasses) | Auto-generate only (no edit) | Users want to customize how their friends look before generating the comic |
+| Art Style Presets | Curated Style Tokens (Comic, Webtoon, Manga, Noir, Cartoon) | Free-form user style prompt | Curated presets keep quality consistent; free-form prompts often produce mismatched panels |
 
 ### What to Build
 
 - **Archetype Generator (`services/characterArchetype.ts`)**:
   Maps member personality traits to visual attributes (hair, eyewear, outfit, dominant color, posture).
 - **Turnaround Sheet Prompt Builder**:
-  Constructs multi-view generation prompts ensuring neutral lighting and consistent proportions.
+  Constructs multi-view generation prompts with neutral lighting and consistent proportions.
 - **Character Customizer Modal (`src/components/studio/CharacterCustomizer.tsx`)**:
   UI modal displaying generated character reference sheets with editable visual tags (e.g. swap "hoodie" for "denim jacket").
 - **Art Style Preset Engine**:
@@ -222,11 +225,11 @@ LLM Member Profile (Priyanshu's Memory Synthesis)
 
 ## Feature A5 — Cloud Image Gateway, Prompt Engine & Privacy Anonymizer
 
-> Master roadmap reference: [Feature 11 — Character Bootstrapping & Image Pipeline](../milestones.md#feature-11--character-bootstrapping--image-pipeline)
+> Master roadmap reference: [Feature 11: Character Bootstrapping & Image Pipeline](../milestones.md#feature-11--character-bootstrapping--image-pipeline)
 
 ### The Problem
 
-We must convert storyboard panel descriptions into rich diffusion prompts, send them to cloud image generation APIs, and receive rendered images — **while strictly guaranteeing zero chat privacy leakage and staying within a defined user budget**.
+We must convert storyboard panel descriptions into structured diffusion prompts, send them to cloud image generation APIs, and receive rendered images while preventing chat privacy leaks and staying within the user's budget.
 
 ### Architecture & Pipeline Flow
 
@@ -270,7 +273,7 @@ Storyboard Panel Spec:
 
 | Question | Recommended | Alternative | How to Decide |
 | :--- | :--- | :--- | :--- |
-| Cloud Provider | **fal.ai** (Flux Schnell / Flux Dev) | Replicate / OpenAI DALL-E 3 | fal.ai offers fastest turnaround (< 3s/image), superior image quality via Flux, and competitive pricing (~$0.025–$0.04/image) |
+| Cloud Provider | fal.ai (Flux Schnell / Flux Dev) | Replicate / OpenAI DALL-E 3 | fal.ai offers fast turnaround (< 3s/image), strong image quality via Flux, and competitive pricing (~$0.025–$0.04/image) |
 | Privacy Gate | Automated pre-flight regex & PII validator | Manual confirmation | Automation is fail-safe; never rely on human prompt auditing |
 | Budget Ceiling | $3.00 per comic run default (user-configurable) | Unlimited / Hard stop at $1.50 | 40 panels + 6 character sheets = ~$1.90; $3.00 allows headroom for re-rolls |
 | Local Fallback | Cloud-first v1; optional ComfyUI local sidecar for high-end GPUs | Local diffusion only | Local diffusion requires 24 GB+ RAM and 8 GB+ VRAM; cloud makes Yapbook accessible to 100% of users |
@@ -284,25 +287,25 @@ Storyboard Panel Spec:
 - **Diffusion Prompt Composer (`services/image/promptComposer.ts`)**:
   Combines art style preset, character visual descriptors, camera staging (wide, medium, close-up, Dutch angle), lighting (golden hour, neon, dramatic rim light), and negative prompts.
 - **Provider API Client (`services/image/falClient.ts` / `replicateClient.ts`)**:
-  Robust client with automatic retry, exponential backoff for rate limits, and progress event emission.
+  API client with automatic retry, exponential backoff for rate limits, and progress event emission.
 - **Cost Governor (`services/image/costGovernor.ts`)**:
   Tracks cumulative API usage per project/run, warns the user at 75 % budget, and enforces hard stop at ceiling.
 
 ### How to Verify
 
 - Automated test passes: 0 real member names or quotes present in 50 simulated cloud generation payloads
-- Generating a 4-panel test strip via fal.ai / Replicate returns crisp, correctly styled comic images in < 15 seconds
+- Generating a 4-panel test strip via fal.ai / Replicate returns correctly styled comic images in < 15 seconds
 - Cost governor accurately calculates and limits total run expenditure under $3.00
 
 ---
 
 ## Feature A6 — Comic Studio Canvas & Speech Bubble Layout Engine
 
-> Master roadmap reference: [Feature 12 — Comic Studio Canvas](../milestones.md#feature-12--comic-studio-canvas)
+> Master roadmap reference: [Feature 12: Comic Studio Canvas](../milestones.md#feature-12--comic-studio-canvas)
 
 ### What You're Building
 
-The flagship interactive Comic Studio where users preview generated comic strips, drag and reposition speech bubbles, edit dialogue text inline, switch page layout templates, and trigger single-panel re-rolls.
+The interactive Comic Studio where users preview generated comic strips, drag and reposition speech bubbles, edit dialogue text inline, switch page layout templates, and trigger single-panel re-rolls.
 
 ### Key Decisions to Make
 
@@ -339,7 +342,7 @@ The flagship interactive Comic Studio where users preview generated comic strips
 
 ## Feature A7 — Model Download Wizard & First-Run Onboarding UX
 
-> Master roadmap reference: [Feature 14 — Model Download Manager & Onboarding](../milestones.md#feature-14--model-download-manager--onboarding)
+> Master roadmap reference: [Feature 14: Model Download Manager & Onboarding](../milestones.md#feature-14--model-download-manager--onboarding)
 
 ### What You're Building
 
@@ -366,7 +369,7 @@ The onboarding modal that greets users on first launch, detects their hardware t
 
 ## Feature A8 — Theme Polish, UI Hardening & User Experience QA
 
-> Master roadmap reference: [Feature 15 — Hardening & Multi-Platform CI/CD](../milestones.md#feature-15--hardening--multi-platform-cicd)
+> Master roadmap reference: [Feature 15: Hardening & Multi-Platform CI/CD](../milestones.md#feature-15--hardening--multi-platform-cicd)
 
 ### What You're Building
 
@@ -378,11 +381,11 @@ Final visual polish across the entire application: dark/light theme tokens, keyb
 - Keyboard shortcuts: `Ctrl+O` (import), `Space+Drag` (pan canvas), `Ctrl+Z` / `Ctrl+Y` (undo/redo bubble edits), `Ctrl+E` (export)
 - Implement `ErrorBoundary.tsx`: React runtime errors show friendly recovery cards instead of a blank screen
 - Add empty states with custom illustrations when no projects, sessions, or comics are loaded
-- End-to-end UX walkthrough verifying zero layout jumps, no jank, and seamless transitions across resolutions (1366×768 to 4K)
+- End-to-end UX walkthrough verifying zero layout jumps, no jank, and smooth transitions across resolutions (1366×768 to 4K)
 
 ### How to Verify
 
 - Light and dark themes pass visual inspection with zero unreadable elements
 - Keyboard shortcuts function reliably in the Studio Canvas
 - Deliberately throwing an error in a component triggers the ErrorBoundary gracefully
-- Full user flow (Import → Analytics → Sessions → Character Customize → Studio Edit → Export) completes smoothly with zero layout glitches
+- Full user flow (Import → Analytics → Sessions → Character Customize → Studio Edit → Export) completes without layout glitches

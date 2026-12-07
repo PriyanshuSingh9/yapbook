@@ -1,10 +1,13 @@
 # Yapbook — Master Roadmap
 
-> Full project build order. This document describes **what** needs to be built and **why**, in dependency order. It is not a rigid specification — it introduces the problem, states the requirements, presents the recommended approach alongside alternatives, and defines how to verify the result.
+> [!NOTE]
+> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the framework-agnostic Rust core now lives in `crates/yapbook-core` at the root Cargo workspace, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while we evaluate Rune and GPUI as native Rust UI replacements for Feature 1 / 4 / 12.
+
+> Full project build order. This document describes **what** needs to be built and **why**, in dependency order. It is not a rigid specification. It introduces the problem, states the requirements, presents the recommended approach alongside alternatives, and defines how to verify the result.
 >
 > For implementation specifics, see the individual track docs:
-> - [Priyanshu's Track](priyanshu/milestones.md) — Core engine, Rust, SQLite, inference, persistence, compositor
-> - [Ashwani's Track](ashwani/milestones.md) — Frontend, UI/UX, Studio Canvas, & Image Generation Pipeline
+> - [Priyanshu's Track](priyanshu/milestones.md): Core engine, Rust, SQLite, inference, persistence, compositor
+> - [Ashwani's Track](ashwani/milestones.md): Frontend, UI/UX, Studio Canvas, & Image Generation Pipeline
 
 ---
 
@@ -128,7 +131,7 @@ WhatsApp chat exports can contain 100 K+ messages in a single `.txt` file. Naive
 
 Implement `WhatsAppParser<R: BufRead>` as a Rust `Iterator` that yields `Result<Message, ParseError>`. Use `BufReader` for streaming I/O. Use `tokio::task::spawn_blocking` to keep the async runtime responsive. Multi-sink fan-out: as messages yield, pipe into the DB writer actor (batched), analytics accumulator (single-pass), and session segmenter concurrently.
 
-The parser computes `estimated_tokens = char_count / 4.0` as a rough heuristic. This is sufficient for priority sorting but not accurate for Hinglish/Devanagari text — see [processing-times.md](processing-times.md) for empirical token measurements.
+The parser computes `estimated_tokens = char_count / 4.0` as a rough heuristic. This is sufficient for priority sorting but not accurate for Hinglish/Devanagari text; see [processing-times.md](../benchmarks/chat-stats/processing-times.md) for empirical token measurements.
 
 ### Alternatives to Consider
 
@@ -150,7 +153,7 @@ The parser computes `estimated_tokens = char_count / 4.0` as a rough heuristic. 
 
 ### The Problem
 
-Users want instant insight into their group chat dynamics — who talks the most, when the group is active, who talks to whom. These metrics must be computed deterministically (no LLM), fast, and in a single pass so they're ready immediately after parsing.
+Users want instant insight into their group chat dynamics: who talks the most, when the group is active, and who talks to whom. These metrics must be computed deterministically (no LLM), fast, and in a single pass so they are ready immediately after parsing.
 
 ### Requirements
 
@@ -181,13 +184,13 @@ Single-pass accumulator pattern: iterate over all messages once, updating HashMa
 
 ### The Problem
 
-The analytics data from Feature 3 needs to be visualized in a way that's immediately engaging — interactive charts, heatmaps, leaderboards. This is the first thing the user sees after importing a chat, so it needs to feel polished and responsive.
+The analytics data from Feature 3 needs clear visual presentation: interactive charts, heatmaps, and leaderboards. This is the first screen the user sees after importing a chat, so it needs to feel responsive.
 
 ### Requirements
 
 - Render interactive volume timeline, 7×24 activity heatmap, member contribution rankings, directional reply matrix, and milestones
 - 60 FPS interactions: hover tooltips, tab switching, chart animations
-- Work in standalone browser mode (`pnpm run dev`) using mock data from `report.json` — no Rust backend required for development
+- Work in standalone browser mode (`pnpm run dev`) using mock data from `report.json` (no Rust backend required for development)
 
 ### Recommended Approach
 
@@ -213,12 +216,12 @@ Build a tabbed dashboard with 4–5 views (Overview, Members, Activity Heatmap, 
 
 ### The Problem
 
-All pipeline state — messages, sessions, events, jobs, storyboards — needs to survive app crashes and restarts. SQLite is the durability layer. But naively writing from multiple async tasks causes `SQLITE_BUSY` lock contention. We need a concurrency pattern that handles high-throughput writes without blocking reads or the UI.
+All pipeline state (messages, sessions, events, jobs, storyboards) needs to survive app crashes and restarts. SQLite is the durability layer, and naively writing from multiple async tasks causes `SQLITE_BUSY` lock contention. We need a concurrency pattern that handles high-throughput writes without blocking reads or the UI.
 
 ### Requirements
 
 - SQLite in WAL mode for concurrent readers + single writer
-- A dedicated Database Writer Actor consuming from a Tokio MPSC channel — all writes go through this actor
+- A dedicated Database Writer Actor consuming from a Tokio MPSC channel; all writes go through this actor
 - Independent read connections for UI queries (never block on writes)
 - Tiered commit policies: high-throughput batch writes for ingestion, immediate commits for job state transitions (see [architecture.md](architecture.md#54-tiered-database-commit-policy))
 - Crash recovery on startup: detect jobs left in `running` state and mark them `orphaned`
@@ -238,8 +241,8 @@ Single `DbWriterActor` task on a dedicated Tokio spawn, receiving `DbCommand` va
 
 ### Verification
 
-- Concurrently spawn 10+ background tasks writing 1,000 records each — 0 lock errors, 100 % committed rows
-- Kill the process mid-write, restart — orphaned jobs detected and recovered
+- Concurrently spawn 10+ background tasks writing 1,000 records each: 0 lock errors, 100 % committed rows
+- Kill the process mid-write and restart: orphaned jobs detected and recovered
 - Read queries during active writes return results without blocking
 
 ---
@@ -252,8 +255,8 @@ Sending every conversation burst to the LLM is wasteful. Many sessions are just 
 
 ### Dependencies
 
-- Feature 2 (Parser — produces the message stream)
-- Feature 5 (SQLite — persists the sessions)
+- Feature 2 (Parser: produces the message stream)
+- Feature 5 (SQLite: persists the sessions)
 
 ### Requirements
 
@@ -276,7 +279,7 @@ Linear scan over chronologically sorted messages. When `gap > 30 min`, close the
 
 | Choice | Option A | Option B |
 | :--- | :--- | :--- |
-| Gap threshold | Fixed 30 min | Adaptive (vary by time-of-day activity) — more complex, unclear benefit |
+| Gap threshold | Fixed 30 min | Adaptive (vary by time-of-day activity; more complex, unclear benefit) |
 | Scoring formula | Simple message count filter | Richness score with monologue bonus (catches storytelling bursts) |
 | Low-signal handling | Drop entirely | Fast-track with 1-line summary (preserves data, saves LLM cost) |
 
@@ -293,17 +296,17 @@ Linear scan over chronologically sorted messages. When `gap > 30 min`, close the
 
 ### The Problem
 
-LLM inference runs in a separate C++ process (`llama-server`). We need to manage its lifecycle reliably: detect hardware capabilities, launch with the right settings, verify health, and guarantee clean termination — even if the parent app crashes or is force-killed.
+LLM inference runs in a separate C++ process (`llama-server`). We need to manage its lifecycle reliably: detect hardware capabilities, launch with the right settings, verify health, and prevent orphaned processes even if the parent app crashes or is force-killed.
 
 ### Dependencies
 
-- Feature 1 (Tauri — sidecar management)
-- Feature 5 (SQLite — model registry persistence)
+- Feature 1 (Tauri: sidecar management)
+- Feature 5 (SQLite: model registry persistence)
 
 ### Requirements
 
 - Hardware capability detection: GPU vendor, VRAM, RAM, Metal/CUDA backend
-- Model-agnostic `ModelManifest` system — switching models is a config change, not a code change
+- Model-agnostic `ModelManifest` system: switching models is a config change, not a code change
 - Clean process lifecycle: spawn → health check → ready state → graceful shutdown
 - OS-level process binding to prevent orphaned zombie processes:
   - Windows: `CreateJobObject` with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`
@@ -336,12 +339,12 @@ Implement a `Supervisor` struct in Rust that owns the child process handle. On s
 
 ### The Problem
 
-High-signal sessions need to be transformed into structured events with source message provenance. The LLM proposes events and cites evidence — but the LLM can hallucinate citations. The application must independently verify every claim before committing.
+High-signal sessions need to be converted into structured events with source message provenance. The LLM proposes events and cites evidence, but it can hallucinate citations, so the application must independently verify every claim before committing.
 
 ### Dependencies
 
-- Feature 6 (Sessions — provides the input)
-- Feature 7 (llama-server — provides inference)
+- Feature 6 (Sessions: provides the input)
+- Feature 7 (llama-server: provides inference)
 
 ### Requirements
 
@@ -381,14 +384,14 @@ Individual events are fragments. Users want coherent member profiles ("Priyanshu
 
 ### Dependencies
 
-- Feature 8 (Events — provides the input)
+- Feature 8 (Events: provides the input)
 
 ### Requirements
 
 - Process events in chronological order
 - Build and incrementally update: member personality profiles, communication styles, running jokes, group culture notes, relationship dynamics
 - Maintain provenance links: every memory claim traces back to its source events and ultimately to source messages
-- Incremental updates — don't rewrite profiles from scratch on each batch
+- Incremental updates: do not rewrite profiles from scratch on each batch
 
 ### Recommended Approach
 
@@ -406,11 +409,11 @@ Sequential processing in batches of ~25 events. For each batch, provide the curr
 
 ### The Problem
 
-Events need to become visual narratives — 3–6 panel comic scripts with scene descriptions, character placements, and adapted dialogue. The dialogue should feel like punchy comic speech bubbles, not raw chat transcripts.
+Events need to become visual narratives: 3–6 panel comic scripts with scene descriptions, character placements, and adapted dialogue. The dialogue should read like punchy comic speech bubbles, not raw chat transcripts.
 
 ### Dependencies
 
-- Feature 9 (Memory — provides character profiles and context)
+- Feature 9 (Memory: provides character profiles and context)
 
 ### Requirements
 
@@ -427,7 +430,7 @@ Moment scoring algorithm that weights: multi-member presence, emotional intensit
 ### Verification
 
 - Generated storyboards are valid JSON matching the schema
-- Dialogue reads naturally as comic speech — not raw chat dumps
+- Dialogue reads naturally as comic speech, not raw chat dumps
 - Panel count is within 3–6 range
 - Character placements are consistent within a storyboard
 
@@ -441,14 +444,14 @@ Comic panels need consistent character visuals. A character should look the same
 
 ### Dependencies
 
-- Feature 10 (Storyboards — provides scene descriptions)
+- Feature 10 (Storyboards: provides scene descriptions)
 
 ### Requirements
 
 - Generate text archetypes from member profiles ("20s, messy hair, round glasses, green hoodie")
 - Create 3-view turnaround reference sheets (front, 3/4, side) and cache in content-addressed store
 - Condition all panel generation on cached reference sheets (IP-Adapter or prompt conditioning)
-- **Privacy**: Pre-flight audit asserting 0 real names, quotes, or personal identifiers in any cloud API payload
+- Privacy: Pre-flight audit asserting 0 real names, quotes, or personal identifiers in any cloud API payload
 - Cloud image API client with configurable per-run cost ceiling
 - Optional VRAM handover state machine for local GPU users
 
@@ -483,11 +486,11 @@ Set the default ceiling at **$3.00** per run with a user-configurable override, 
 
 ### The Problem
 
-Users need to preview, customize, and interact with generated comic strips — reposition speech bubbles, edit dialogue, swap panel order, re-roll individual panels. This is the flagship interactive experience.
+Users need to preview, customize, and interact with generated comic strips: reposition speech bubbles, edit dialogue, swap panel order, and re-roll individual panels.
 
 ### Dependencies
 
-- Feature 10 (Storyboard data — provides panel structure and dialogue)
+- Feature 10 (Storyboard data: provides panel structure and dialogue)
 - Can be developed in parallel using mock storyboard fixtures
 
 ### Requirements
@@ -525,12 +528,12 @@ HTML5 Web Canvas or Fabric.js for the canvas container. SVG-based speech bubbles
 
 ### The Problem
 
-The Web Canvas preview is interactive but not print-quality. Users need to export their comic as a crisp 300 DPI PDF or PNG strip that looks good when printed or shared on social media. This export must be pixel-perfect — matching the studio preview layout.
+The Web Canvas preview is interactive but not print-quality. Users need to export their comic as a 300 DPI PDF or PNG strip suitable for printing or sharing on social media. The exported layout must match the studio preview.
 
 ### Dependencies
 
-- Feature 11 (Images — provides rendered panel assets)
-- Feature 12 (Studio — provides user-customized layouts)
+- Feature 11 (Images: provides rendered panel assets)
+- Feature 12 (Studio: provides user-customized layouts)
 
 ### Requirements
 
@@ -560,7 +563,7 @@ The LLM model file is ~4.5 GB. First-time users need a smooth download experienc
 
 ### Dependencies
 
-- Feature 7 (Supervisor — the downloaded model is consumed by the supervisor)
+- Feature 7 (Supervisor: the downloaded model is consumed by the supervisor)
 
 ### Requirements
 
