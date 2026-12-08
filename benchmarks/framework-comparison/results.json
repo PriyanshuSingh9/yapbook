@@ -1,0 +1,1041 @@
+{
+  "metadata": {
+    "generatedAtUtc": "2026-12-07T18:29:57.767573+00:00",
+    "host": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "pythonVersion": "3.12.14",
+    "mode": "all-split",
+    "trials": 3,
+    "timeoutSeconds": 30.0,
+    "pollIntervalMs": 10,
+    "toolchains": {
+      "defaultRustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "nightlyRustc": "rustc 1.100.0-nightly (67eda617e 2026-09-10)",
+      "pnpmVersion": "12.3.4",
+      "notes": {
+        "stableBaseline": "rustc 1.97.1 baseline (used by tauri and gpui)",
+        "runeNightly": "rune requires cargo +nightly (rustc 1.100.0-nightly (67eda617e 2026-09-10))"
+      }
+    },
+    "liveTrials": 1,
+    "liveEnvironmentNote": "Live Wayland windowed trials ran under active GNOME screen lock (org.gnome.ScreenSaver.GetActive == true), which withholds wl_surface::frame callbacks across WebKitGTK, Rune, and GPUI-CE; process-tree RSS was captured, while live 120-frame FPS/frame-time measurements require an unlocked desktop session."
+  },
+  "static": {
+    "toolchains": {
+      "defaultRustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+      "nightlyRustc": "rustc 1.100.0-nightly (67eda617e 2026-09-10)",
+      "pnpmVersion": "12.3.4",
+      "notes": {
+        "stableBaseline": "rustc 1.97.1 baseline (used by tauri and gpui)",
+        "runeNightly": "rune requires cargo +nightly (rustc 1.100.0-nightly (67eda617e 2026-09-10))"
+      }
+    },
+    "frameworks": {
+      "tauri": {
+        "displayName": "Tauri v2 + React",
+        "cargoLockPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/Cargo.lock",
+        "cargoLockPackages": 473,
+        "binary": {
+          "path": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/target/release/yapbook",
+          "exists": true,
+          "unstrippedBytes": 17340472,
+          "unstrippedMib": 16.537,
+          "strippedBytes": 11549480,
+          "strippedMib": 11.014,
+          "stripError": null
+        },
+        "toolchain": "default",
+        "toolchainNote": "Stable rustc (1.97.1 baseline) + Node.js/pnpm frontend build",
+        "frontend": {
+          "pnpmLockPackages": 167,
+          "pnpmLockSnapshots": 167,
+          "distBytes": 223344,
+          "distMib": 0.213,
+          "nodeModulesBytes": 101470268,
+          "nodeModulesMib": 96.77
+        }
+      },
+      "rune": {
+        "displayName": "Rune",
+        "cargoLockPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/Cargo.lock",
+        "cargoLockPackages": 475,
+        "binary": {
+          "path": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/target/release/yapbook-rune-bench",
+          "exists": true,
+          "unstrippedBytes": 57276944,
+          "unstrippedMib": 54.624,
+          "strippedBytes": 44367624,
+          "strippedMib": 42.312,
+          "stripError": null
+        },
+        "toolchain": "+nightly",
+        "toolchainNote": "Requires nightly rustc (1.99.1+ / +nightly toolchain)"
+      },
+      "gpui": {
+        "displayName": "GPUI-CE",
+        "cargoLockPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/Cargo.lock",
+        "cargoLockPackages": 633,
+        "binary": {
+          "path": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/target/release/yapbook-gpui-bench",
+          "exists": true,
+          "unstrippedBytes": 41481664,
+          "unstrippedMib": 39.56,
+          "strippedBytes": 31328536,
+          "strippedMib": 29.877,
+          "stripError": null
+        },
+        "toolchain": "default",
+        "toolchainNote": "Stable rustc (1.97.1 baseline)"
+      }
+    }
+  },
+  "headless": {
+    "rune": {
+      "displayName": "Rune",
+      "binaryPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/target/release/yapbook-rune-bench",
+      "command": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/target/release/yapbook-rune-bench",
+        "--headless-bench"
+      ],
+      "status": "ok",
+      "summary": {
+        "trialCount": 3,
+        "successCount": 3,
+        "failedCount": 0,
+        "fallbackToHeadlessCount": 0,
+        "childNames": [],
+        "metrics": {
+          "firstFrameMs": {
+            "median": 79.39,
+            "min": 76.122,
+            "max": 80.95,
+            "count": 3
+          },
+          "workloadLoadMs": {
+            "median": 193.65,
+            "min": 190.591,
+            "max": 193.675,
+            "count": 3
+          },
+          "parseMs": {
+            "median": 173.769,
+            "min": 171.476,
+            "max": 174.855,
+            "count": 3
+          },
+          "analyticsMs": {
+            "median": 7.404,
+            "min": 7.299,
+            "max": 8.279,
+            "count": 3
+          },
+          "sessionizeMs": {
+            "median": 6.083,
+            "min": 6.03,
+            "max": 6.234,
+            "count": 3
+          },
+          "totalCoreMs": {
+            "median": 188.172,
+            "min": 185.169,
+            "max": 188.226,
+            "count": 3
+          },
+          "avgFrameMs": {
+            "median": 0.621,
+            "min": 0.615,
+            "max": 0.63,
+            "count": 3
+          },
+          "p95FrameMs": {
+            "median": 1.396,
+            "min": 1.348,
+            "max": 1.4,
+            "count": 3
+          },
+          "maxFrameMs": {
+            "median": 24.53,
+            "min": 24.183,
+            "max": 24.997,
+            "count": 3
+          },
+          "fps": {
+            "median": 1610.418,
+            "min": 1588.56,
+            "max": 1625.215,
+            "count": 3
+          },
+          "idleRssKb": {
+            "median": 6528.0,
+            "min": 6448.0,
+            "max": 6580.0,
+            "count": 3
+          },
+          "loadedRssKb": {
+            "median": 22764.0,
+            "min": 22680.0,
+            "max": 22944.0,
+            "count": 3
+          },
+          "postBenchRssKb": {
+            "median": 57760.0,
+            "min": 57688.0,
+            "max": 57860.0,
+            "count": 3
+          },
+          "mainPeakRssKb": {
+            "median": 57760.0,
+            "min": 57688.0,
+            "max": 58012.0,
+            "count": 3
+          },
+          "childPeakRssKb": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "count": 3
+          },
+          "treePeakRssKb": {
+            "median": 57760.0,
+            "min": 57688.0,
+            "max": 58012.0,
+            "count": 3
+          },
+          "wallClockMs": {
+            "median": 361.174,
+            "min": 361.042,
+            "max": 361.364,
+            "count": 3
+          }
+        }
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_HEADLESS_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 57688,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 57688,
+            "childNames": [],
+            "wallClockMs": 361.364,
+            "sampleCount": 35
+          },
+          "normalized": {
+            "startupMs": null,
+            "firstFrameMs": 76.121514,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 193.650228,
+            "parseMs": 173.768884,
+            "analyticsMs": 8.279257999999999,
+            "sessionizeMs": 6.0825569999999995,
+            "totalCoreMs": 188.17155599999998,
+            "avgFrameMs": 0.6153030416666666,
+            "p95FrameMs": 1.347944,
+            "maxFrameMs": 24.529573,
+            "fps": 1625.2154341563269,
+            "idleRssKb": 6528.0,
+            "loadedRssKb": 22680.0,
+            "postBenchRssKb": 57688.0,
+            "mainPeakRssKb": 57688.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 57688.0,
+            "wallClockMs": 361.364
+          },
+          "payload": {
+            "framework": "rune-headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "workloadLoadMs": 193.650228,
+            "headlessFirstFrameMs": 76.121514,
+            "parseMs": 173.768884,
+            "analyticsMs": 8.279257999999999,
+            "sessionizeMs": 6.0825569999999995,
+            "totalCoreMs": 188.17155599999998,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 0.6153030416666666,
+            "p95FrameMs": 1.347944,
+            "maxFrameMs": 24.529573,
+            "effectiveFps": 1625.2154341563269,
+            "idleRssKb": 6528,
+            "loadedRssKb": 22680,
+            "postBenchRssKb": 57688,
+            "vmRssMb": 56.3359375
+          }
+        },
+        {
+          "trial": 2,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_HEADLESS_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 57760,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 57760,
+            "childNames": [],
+            "wallClockMs": 361.042,
+            "sampleCount": 36
+          },
+          "normalized": {
+            "startupMs": null,
+            "firstFrameMs": 79.389729,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 193.67542500000002,
+            "parseMs": 174.85540699999999,
+            "analyticsMs": 7.298624,
+            "sessionizeMs": 6.029567,
+            "totalCoreMs": 188.225728,
+            "avgFrameMs": 0.6209567750000002,
+            "p95FrameMs": 1.400063,
+            "maxFrameMs": 24.182892000000002,
+            "fps": 1610.4180520455704,
+            "idleRssKb": 6580.0,
+            "loadedRssKb": 22944.0,
+            "postBenchRssKb": 57760.0,
+            "mainPeakRssKb": 57760.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 57760.0,
+            "wallClockMs": 361.042
+          },
+          "payload": {
+            "framework": "rune-headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "workloadLoadMs": 193.67542500000002,
+            "headlessFirstFrameMs": 79.389729,
+            "parseMs": 174.85540699999999,
+            "analyticsMs": 7.298624,
+            "sessionizeMs": 6.029567,
+            "totalCoreMs": 188.225728,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 0.6209567750000002,
+            "p95FrameMs": 1.400063,
+            "maxFrameMs": 24.182892000000002,
+            "effectiveFps": 1610.4180520455704,
+            "idleRssKb": 6580,
+            "loadedRssKb": 22944,
+            "postBenchRssKb": 57760,
+            "vmRssMb": 56.40625
+          }
+        },
+        {
+          "trial": 3,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_HEADLESS_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 58012,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 58012,
+            "childNames": [],
+            "wallClockMs": 361.174,
+            "sampleCount": 36
+          },
+          "normalized": {
+            "startupMs": null,
+            "firstFrameMs": 80.949552,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 190.591346,
+            "parseMs": 171.475972,
+            "analyticsMs": 7.404103,
+            "sessionizeMs": 6.233511,
+            "totalCoreMs": 185.16879,
+            "avgFrameMs": 0.6295008416666668,
+            "p95FrameMs": 1.396125,
+            "maxFrameMs": 24.996602,
+            "fps": 1588.560227103747,
+            "idleRssKb": 6448.0,
+            "loadedRssKb": 22764.0,
+            "postBenchRssKb": 57860.0,
+            "mainPeakRssKb": 58012.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 58012.0,
+            "wallClockMs": 361.174
+          },
+          "payload": {
+            "framework": "rune-headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "workloadLoadMs": 190.591346,
+            "headlessFirstFrameMs": 80.949552,
+            "parseMs": 171.475972,
+            "analyticsMs": 7.404103,
+            "sessionizeMs": 6.233511,
+            "totalCoreMs": 185.16879,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 0.6295008416666668,
+            "p95FrameMs": 1.396125,
+            "maxFrameMs": 24.996602,
+            "effectiveFps": 1588.560227103747,
+            "idleRssKb": 6448,
+            "loadedRssKb": 22764,
+            "postBenchRssKb": 57860,
+            "vmRssMb": 56.50390625
+          }
+        }
+      ]
+    },
+    "gpui": {
+      "displayName": "GPUI-CE",
+      "binaryPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/target/release/yapbook-gpui-bench",
+      "command": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/target/release/yapbook-gpui-bench",
+        "--headless-bench"
+      ],
+      "status": "ok",
+      "summary": {
+        "trialCount": 3,
+        "successCount": 3,
+        "failedCount": 0,
+        "fallbackToHeadlessCount": 0,
+        "childNames": [],
+        "metrics": {
+          "startupMs": {
+            "median": 293.561,
+            "min": 291.046,
+            "max": 314.356,
+            "count": 3
+          },
+          "firstFrameMs": {
+            "median": 298.208,
+            "min": 295.38,
+            "max": 319.115,
+            "count": 3
+          },
+          "workloadLoadMs": {
+            "median": 193.422,
+            "min": 193.232,
+            "max": 195.662,
+            "count": 3
+          },
+          "parseMs": {
+            "median": 174.112,
+            "min": 173.97,
+            "max": 175.909,
+            "count": 3
+          },
+          "analyticsMs": {
+            "median": 7.395,
+            "min": 7.361,
+            "max": 7.413,
+            "count": 3
+          },
+          "sessionizeMs": {
+            "median": 5.938,
+            "min": 5.909,
+            "max": 6.426,
+            "count": 3
+          },
+          "totalCoreMs": {
+            "median": 187.452,
+            "min": 187.356,
+            "max": 189.739,
+            "count": 3
+          },
+          "avgFrameMs": {
+            "median": 2.396,
+            "min": 2.336,
+            "max": 2.42,
+            "count": 3
+          },
+          "p95FrameMs": {
+            "median": 4.277,
+            "min": 4.082,
+            "max": 4.504,
+            "count": 3
+          },
+          "maxFrameMs": {
+            "median": 7.339,
+            "min": 7.039,
+            "max": 7.8,
+            "count": 3
+          },
+          "fps": {
+            "median": 417.376,
+            "min": 413.302,
+            "max": 428.126,
+            "count": 3
+          },
+          "idleRssKb": {
+            "median": 6684.0,
+            "min": 6392.0,
+            "max": 6716.0,
+            "count": 3
+          },
+          "loadedRssKb": {
+            "median": 32284.0,
+            "min": 32036.0,
+            "max": 32660.0,
+            "count": 3
+          },
+          "postBenchRssKb": {
+            "median": 37884.0,
+            "min": 37636.0,
+            "max": 38024.0,
+            "count": 3
+          },
+          "mainPeakRssKb": {
+            "median": 44812.0,
+            "min": 44524.0,
+            "max": 45080.0,
+            "count": 3
+          },
+          "childPeakRssKb": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "count": 3
+          },
+          "treePeakRssKb": {
+            "median": 44812.0,
+            "min": 44524.0,
+            "max": 45080.0,
+            "count": 3
+          },
+          "wallClockMs": {
+            "median": 590.713,
+            "min": 580.679,
+            "max": 630.664,
+            "count": 3
+          }
+        }
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 44524,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 44524,
+            "childNames": [],
+            "wallClockMs": 630.664,
+            "sampleCount": 62
+          },
+          "normalized": {
+            "startupMs": 314.356085,
+            "firstFrameMs": 319.114783,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 195.66199,
+            "parseMs": 175.909279,
+            "analyticsMs": 7.361422,
+            "sessionizeMs": 6.426022,
+            "totalCoreMs": 189.739134,
+            "avgFrameMs": 2.419539433333333,
+            "p95FrameMs": 4.50439,
+            "maxFrameMs": 7.338589000000001,
+            "fps": 413.3017987734663,
+            "idleRssKb": 6392.0,
+            "loadedRssKb": 32036.0,
+            "postBenchRssKb": 37884.0,
+            "mainPeakRssKb": 44524.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 44524.0,
+            "wallClockMs": 630.664
+          },
+          "payload": {
+            "framework": "gpui-ce",
+            "mode": "headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "startupToReadyMs": 314.356085,
+            "firstFrameMs": 319.114783,
+            "workloadLoadMs": 195.66199,
+            "parseMs": 175.909279,
+            "analyticsMs": 7.361422,
+            "sessionizeMs": 6.426022,
+            "totalCoreMs": 189.739134,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 2.419539433333333,
+            "p95FrameMs": 4.50439,
+            "maxFrameMs": 7.338589000000001,
+            "effectiveFps": 413.3017987734663,
+            "vmRssKb": 37884,
+            "vmRssMb": 36.99609375,
+            "idleRssKb": 6392,
+            "loadedRssKb": 32036,
+            "postBenchRssKb": 37884,
+            "notes": "gpui_platform::headless() runs HeadlessWindow and HeadlessAtlas without compositor or GPU frame output (on_request_frame drops callbacks unless test-support/bench-support WgpuHeadlessRenderer is used); timings measure CPU layout, Parley text shaping, and scene construction via window.draw(cx)."
+          }
+        },
+        {
+          "trial": 2,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 44812,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 44812,
+            "childNames": [],
+            "wallClockMs": 580.679,
+            "sampleCount": 58
+          },
+          "normalized": {
+            "startupMs": 291.046014,
+            "firstFrameMs": 295.379773,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 193.42172799999997,
+            "parseMs": 174.111848,
+            "analyticsMs": 7.395466,
+            "sessionizeMs": 5.909,
+            "totalCoreMs": 187.45226300000002,
+            "avgFrameMs": 2.3357589916666646,
+            "p95FrameMs": 4.0822460000000005,
+            "maxFrameMs": 7.039366,
+            "fps": 428.12636216652515,
+            "idleRssKb": 6716.0,
+            "loadedRssKb": 32284.0,
+            "postBenchRssKb": 37636.0,
+            "mainPeakRssKb": 44812.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 44812.0,
+            "wallClockMs": 580.679
+          },
+          "payload": {
+            "framework": "gpui-ce",
+            "mode": "headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "startupToReadyMs": 291.046014,
+            "firstFrameMs": 295.379773,
+            "workloadLoadMs": 193.42172799999997,
+            "parseMs": 174.111848,
+            "analyticsMs": 7.395466,
+            "sessionizeMs": 5.909,
+            "totalCoreMs": 187.45226300000002,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 2.3357589916666646,
+            "p95FrameMs": 4.0822460000000005,
+            "maxFrameMs": 7.039366,
+            "effectiveFps": 428.12636216652515,
+            "vmRssKb": 37636,
+            "vmRssMb": 36.75390625,
+            "idleRssKb": 6716,
+            "loadedRssKb": 32284,
+            "postBenchRssKb": 37636,
+            "notes": "gpui_platform::headless() runs HeadlessWindow and HeadlessAtlas without compositor or GPU frame output (on_request_frame drops callbacks unless test-support/bench-support WgpuHeadlessRenderer is used); timings measure CPU layout, Parley text shaping, and scene construction via window.draw(cx)."
+          }
+        },
+        {
+          "trial": 3,
+          "status": "ok",
+          "error": null,
+          "returncode": 0,
+          "timedOut": false,
+          "marker": "YAPBOOK_BENCH_RESULT",
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 45080,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 45080,
+            "childNames": [],
+            "wallClockMs": 590.713,
+            "sampleCount": 59
+          },
+          "normalized": {
+            "startupMs": 293.561173,
+            "firstFrameMs": 298.208442,
+            "interactiveReadyMs": null,
+            "ipcMs": null,
+            "workloadLoadMs": 193.232091,
+            "parseMs": 173.970403,
+            "analyticsMs": 7.412707999999999,
+            "sessionizeMs": 5.9382150000000005,
+            "totalCoreMs": 187.356423,
+            "avgFrameMs": 2.395919749999999,
+            "p95FrameMs": 4.276791,
+            "maxFrameMs": 7.800047,
+            "fps": 417.376249767965,
+            "idleRssKb": 6684.0,
+            "loadedRssKb": 32660.0,
+            "postBenchRssKb": 38024.0,
+            "mainPeakRssKb": 45080.0,
+            "childPeakRssKb": 0.0,
+            "treePeakRssKb": 45080.0,
+            "wallClockMs": 590.713
+          },
+          "payload": {
+            "framework": "gpui-ce",
+            "mode": "headless",
+            "sourceLabel": "WhatsApp Chat with \u0906\u0902\u0924\u0930\u093f\u0915 \u092e\u093f\u0924\u094d\u0930 \u092e\u0902\u0921\u0932 (antarik).txt",
+            "startupToReadyMs": 293.561173,
+            "firstFrameMs": 298.208442,
+            "workloadLoadMs": 193.232091,
+            "parseMs": 173.970403,
+            "analyticsMs": 7.412707999999999,
+            "sessionizeMs": 5.9382150000000005,
+            "totalCoreMs": 187.356423,
+            "totalMessages": 125597,
+            "totalSessions": 1026,
+            "highSignalSessions": 637,
+            "frameCount": 120,
+            "avgFrameMs": 2.395919749999999,
+            "p95FrameMs": 4.276791,
+            "maxFrameMs": 7.800047,
+            "effectiveFps": 417.376249767965,
+            "vmRssKb": 38024,
+            "vmRssMb": 37.1328125,
+            "idleRssKb": 6684,
+            "loadedRssKb": 32660,
+            "postBenchRssKb": 38024,
+            "notes": "gpui_platform::headless() runs HeadlessWindow and HeadlessAtlas without compositor or GPU frame output (on_request_frame drops callbacks unless test-support/bench-support WgpuHeadlessRenderer is used); timings measure CPU layout, Parley text shaping, and scene construction via window.draw(cx)."
+          }
+        }
+      ]
+    }
+  },
+  "live": {
+    "tauri": {
+      "displayName": "Tauri v2 + React",
+      "binaryPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/target/release/yapbook",
+      "command": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/target/release/yapbook",
+        "--bench"
+      ],
+      "status": "error",
+      "summary": {
+        "trialCount": 1,
+        "successCount": 0,
+        "failedCount": 1,
+        "fallbackToHeadlessCount": 0,
+        "childNames": [
+          "WebKitNetworkPr",
+          "WebKitWebProces",
+          "bwrap",
+          "glycin-svg"
+        ],
+        "metrics": {}
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "error",
+          "error": "timed out after 30.0s",
+          "returncode": -15,
+          "timedOut": true,
+          "marker": null,
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 229888,
+            "childPeakRssKb": 332016,
+            "treePeakRssKb": 561788,
+            "childNames": [
+              "WebKitNetworkPr",
+              "WebKitWebProces",
+              "bwrap",
+              "glycin-svg"
+            ],
+            "wallClockMs": 30507.076,
+            "sampleCount": 2996
+          },
+          "normalized": {},
+          "payload": null
+        }
+      ]
+    },
+    "rune": {
+      "displayName": "Rune",
+      "binaryPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/target/release/yapbook-rune-bench",
+      "command": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/target/release/yapbook-rune-bench",
+        "--bench"
+      ],
+      "status": "error",
+      "summary": {
+        "trialCount": 1,
+        "successCount": 0,
+        "failedCount": 1,
+        "fallbackToHeadlessCount": 0,
+        "childNames": [],
+        "metrics": {}
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "error",
+          "error": "missing YAPBOOK benchmark JSON output on stdout",
+          "returncode": 0,
+          "timedOut": false,
+          "marker": null,
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 173784,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 173784,
+            "childNames": [],
+            "wallClockMs": 25175.416,
+            "sampleCount": 2506
+          },
+          "normalized": {},
+          "payload": null
+        }
+      ]
+    },
+    "gpui": {
+      "displayName": "GPUI-CE",
+      "binaryPath": "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/target/release/yapbook-gpui-bench",
+      "command": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/target/release/yapbook-gpui-bench",
+        "--bench"
+      ],
+      "status": "error",
+      "summary": {
+        "trialCount": 1,
+        "successCount": 0,
+        "failedCount": 1,
+        "fallbackToHeadlessCount": 0,
+        "childNames": [],
+        "metrics": {}
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "status": "error",
+          "error": "timed out after 30.0s",
+          "returncode": -15,
+          "timedOut": true,
+          "marker": null,
+          "fallbackToHeadless": false,
+          "proc": {
+            "mainPeakRssKb": 184076,
+            "childPeakRssKb": 0,
+            "treePeakRssKb": 184076,
+            "childNames": [],
+            "wallClockMs": 30509.875,
+            "sampleCount": 2999
+          },
+          "normalized": {},
+          "payload": null
+        }
+      ]
+    }
+  },
+  "incrementalBuilds": {
+    "tauri": {
+      "status": "ok",
+      "frontendMs": 1810.295,
+      "cargoMs": 17275.938,
+      "totalMs": 19086.233,
+      "cargoHomeMode": "temp-symlinked-fallback",
+      "steps": [
+        {
+          "step": "pnpm-build",
+          "command": [
+            "pnpm",
+            "--dir",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri",
+            "build"
+          ],
+          "returncode": 0,
+          "elapsedMs": 1810.295,
+          "elapsedS": 1.81,
+          "stderrTail": []
+        },
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 17275.938,
+          "elapsedS": 17.276,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "Tauri v2 + React",
+      "touchedFiles": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src/App.tsx",
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src/main.tsx",
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/src/lib.rs",
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/src/main.rs"
+      ]
+    },
+    "rune": {
+      "status": "ok",
+      "frontendMs": null,
+      "cargoMs": 4224.041,
+      "totalMs": 4224.041,
+      "cargoHomeMode": "default",
+      "steps": [
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "+nightly",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 4224.041,
+          "elapsedS": 4.224,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "Rune",
+      "touchedFiles": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/src/main.rs"
+      ]
+    },
+    "gpui": {
+      "status": "ok",
+      "frontendMs": null,
+      "cargoMs": 4505.326,
+      "totalMs": 4505.326,
+      "cargoHomeMode": "default",
+      "steps": [
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 4505.326,
+          "elapsedS": 4.505,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "GPUI-CE",
+      "touchedFiles": [
+        "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/src/main.rs"
+      ]
+    }
+  },
+  "cleanBuilds": {
+    "tauri": {
+      "status": "ok",
+      "frontendMs": 1539.289,
+      "cargoMs": 80815.034,
+      "totalMs": 82354.323,
+      "cargoHomeMode": "temp-symlinked",
+      "steps": [
+        {
+          "step": "pnpm-build",
+          "command": [
+            "pnpm",
+            "--dir",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri",
+            "build"
+          ],
+          "returncode": 0,
+          "elapsedMs": 1539.289,
+          "elapsedS": 1.539,
+          "stderrTail": []
+        },
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/tauri/src-tauri/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 80815.034,
+          "elapsedS": 80.815,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "Tauri v2 + React"
+    },
+    "rune": {
+      "status": "ok",
+      "frontendMs": null,
+      "cargoMs": 145191.42,
+      "totalMs": 145191.42,
+      "cargoHomeMode": "temp-symlinked",
+      "steps": [
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "+nightly",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/rune/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 145191.42,
+          "elapsedS": 145.191,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "Rune"
+    },
+    "gpui": {
+      "status": "ok",
+      "frontendMs": null,
+      "cargoMs": 112955.116,
+      "totalMs": 112955.116,
+      "cargoHomeMode": "temp-symlinked",
+      "steps": [
+        {
+          "step": "cargo-build",
+          "command": [
+            "cargo",
+            "build",
+            "--manifest-path",
+            "/home/bhondu/coding/projects/yapbook/benchmarks/framework-comparison/gpui/Cargo.toml",
+            "--offline",
+            "--release"
+          ],
+          "returncode": 0,
+          "elapsedMs": 112955.116,
+          "elapsedS": 112.955,
+          "stderrTail": []
+        }
+      ],
+      "displayName": "GPUI-CE"
+    }
+  }
+}
