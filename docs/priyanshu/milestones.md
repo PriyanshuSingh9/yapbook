@@ -1,7 +1,7 @@
 # Priyanshu's Track — Core Engine, Rust & Pipeline
 
 > [!NOTE]
-> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the framework-agnostic Rust core (`AppError`, `Message`, streaming parser, single-pass analytics, session segmenter) now lives in `crates/yapbook-core` at the root Cargo workspace, while the Tauri v2 + React baseline from P1 was moved to `benchmarks/framework-comparison/tauri/` during the Rune vs GPUI evaluation.
+> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the benchmark core (`AppError`, `Message`, streaming parser, single-pass analytics, session segmenter) lives in `benchmarks/framework-comparison/yapbook-core/`, while the Tauri v2 + React baseline from P1 was moved to `benchmarks/framework-comparison/tauri/` during the Rune vs GPUI evaluation.
 
 > This is Priyanshu's development roadmap for Yapbook. It focuses on building the native Rust engine, SQLite persistence, LLM supervision, data pipeline state machines, artifact storage, and the high-res native compositor.
 >

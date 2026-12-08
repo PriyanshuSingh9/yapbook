@@ -16,7 +16,7 @@ frame-profile = ["rune/frame-profile"]
 rune = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-yapbook-core = { path = "../../../crates/yapbook-core" }
+yapbook-core = { path = "../yapbook-core" }
 
 [patch.crates-io]
 winit = { git = "https://github.com/anomalyco/rune", rev = "96326c69f2c2e9440ad6a8782fd38085949396e4" }

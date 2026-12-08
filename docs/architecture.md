@@ -4,7 +4,7 @@
 >
 > This is a **living document**. It describes our current best understanding of how Yapbook is structured and why. Sections will evolve as implementation reveals new constraints and opportunities.
 >
-> **Migration Note (D-010):** We are actively evaluating replacing the Tauri v2 + React WebView shell described below with a native GPU-rendered Rust UI framework (Rune or GPUI). The shared core logic now lives in `crates/yapbook-core`, and the Tauri baseline has been moved to `benchmarks/framework-comparison/tauri/` alongside the Rune and GPUI benchmark harnesses.
+> **Migration Note (D-010):** We are actively evaluating replacing the Tauri v2 + React WebView shell described below with a native GPU-rendered Rust UI framework (Rune or GPUI). The benchmark core crate lives in `benchmarks/framework-comparison/yapbook-core/`, and the Tauri baseline was moved to `benchmarks/framework-comparison/tauri/` alongside the Rune and GPUI benchmark harnesses.
 
 ---
 
@@ -258,7 +258,7 @@ SQLite schemas will evolve as features are added. The migration strategy:
 
 ## 7. Dependency Graph
 
-> **Note (D-010):** This graph depicts the original Tauri v2 (`P1`/`A1`) shell and React track seam. During the active [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2) UI shell evaluation, the extracted Rust core (`P2`/`P3`/`P5` prototypes) lives in `crates/yapbook-core` and the shell layer is being evaluated across Tauri v2, Rune, and GPUI in `benchmarks/framework-comparison/`.
+> **Note (D-010):** This graph depicts the original Tauri v2 (`P1`/`A1`) shell and React track seam. During the [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2) UI shell evaluation, the extracted Rust benchmark core (`P2`/`P3`/`P5` prototypes) lives in `benchmarks/framework-comparison/yapbook-core/` and the shell layer is evaluated across Tauri v2, Rune, and GPUI in `benchmarks/framework-comparison/`.
 
 ```mermaid
 graph TD

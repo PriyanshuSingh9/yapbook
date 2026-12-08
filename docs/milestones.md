@@ -1,7 +1,7 @@
 # Yapbook — Master Roadmap
 
 > [!NOTE]
-> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the framework-agnostic Rust core now lives in `crates/yapbook-core` at the root Cargo workspace, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while we evaluate Rune and GPUI as native Rust UI replacements for Feature 1 / 4 / 12.
+> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the extracted benchmark core lives in `benchmarks/framework-comparison/yapbook-core/`, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while we evaluate Rune and GPUI as native Rust UI replacements for Feature 1 / 4 / 12.
 
 > Full project build order. This document describes **what** needs to be built and **why**, in dependency order. It is not a rigid specification. It introduces the problem, states the requirements, presents the recommended approach alongside alternatives, and defines how to verify the result.
 >

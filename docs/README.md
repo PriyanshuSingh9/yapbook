@@ -5,7 +5,7 @@
 
 ## Why this structure exists
 
-Yapbook is a two-person, two-track project driven by a single master roadmap: a framework-agnostic Rust core engine (`crates/yapbook-core`) and a UI presentation plus image pipeline track. The [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2) UI framework evaluation is also active in `benchmarks/framework-comparison/`. These docs exist so that:
+Yapbook is a two-person, two-track project driven by a single master roadmap: a Rust core engine and a UI presentation plus image pipeline track. The [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2) UI framework evaluation lives in `benchmarks/framework-comparison/`. These docs exist so that:
 
 - **Everyone agrees on what we're building**: one canonical roadmap, not chat history.
 - **Both tracks can run in parallel**: shared contracts define the seam between them.
@@ -20,7 +20,7 @@ Yapbook is a two-person, two-track project driven by a single master roadmap: a 
 | [System Architecture](architecture.md)               | How the system is designed and why (glossary, topology, patterns)   | Everyone                   | Living      |
 | [Priyanshu's Track](priyanshu/milestones.md)         | Rust core, SQLite, inference, persistence, compositor (P1–P12)      | Priyanshu                  | Living      |
 | [Ashwani's Track](ashwani/milestones.md)             | Frontend, Studio Canvas, image generation pipeline (A1–A8)          | Ashwani                    | Living      |
-| [Shared Contracts](contracts.md)                     | Typed contracts for `crates/yapbook-core` and the UI shell (Tauri v2 baseline / D-010 evaluation in `benchmarks/framework-comparison/`) | Both tracks                | Living      |
+| [Shared Contracts](contracts.md)                     | Typed contracts between the Rust core and UI shell (Tauri v2 baseline / D-010 evaluation in `benchmarks/framework-comparison/`) | Both tracks                | Living      |
 | [Decision Log](decisions.md)                         | Architectural decisions, ADR-style (D-001 …)                        | Everyone                   | Append-only |
 | [Processing Times & Benchmarks](../benchmarks/chat-stats/processing-times.md) | Empirical performance estimates, hardware tiers | Everyone | Living |
 | [UI Framework Benchmark](../benchmarks/framework-comparison/README.md) | Tauri v2 vs Rune vs GPUI benchmark suite and comparison | Everyone | Living |

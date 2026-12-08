@@ -4,9 +4,9 @@ This directory contains the benchmark suite and measured comparison data for [De
 
 ## 1. Overview & Decision Context
 
-Per [D-010](../../docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the framework-agnostic domain engine was extracted into the root Cargo workspace crate [`crates/yapbook-core`](../../crates/yapbook-core/src/lib.rs) ([Cargo.toml](../../Cargo.toml)), and the Tauri v2 + React prototype was relocated to [`tauri/`](tauri/src/App.tsx) alongside two native Rust UI harnesses ([`rune/`](rune/src/main.rs) and [`gpui/`](gpui/src/main.rs)).
+Per [D-010](../../docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared benchmark core crate lives in [`yapbook-core/`](yapbook-core/src/lib.rs) ([Cargo.toml](yapbook-core/Cargo.toml)), and the Tauri v2 + React prototype was relocated to [`tauri/`](tauri/src/App.tsx) alongside two native Rust UI harnesses ([`rune/`](rune/src/main.rs) and [`gpui/`](gpui/src/main.rs)).
 
-All three harnesses execute the same shared pipeline via [`load_benchmark_workload`](../../crates/yapbook-core/src/workload.rs) on the committed benchmark chat export (`WhatsApp Chat with आंतरिक मित्र मंडल (antarik).txt`):
+All three harnesses execute the same shared pipeline via [`load_benchmark_workload`](yapbook-core/src/workload.rs) on the committed benchmark chat export (`WhatsApp Chat with आंतरिक मित्र मंडल (antarik).txt`):
 
 1. **Streaming parser** (`parse_whatsapp_file`): parses 125,597 non-system messages (`totalMessages`: `125597`).
 2. **Single-pass analytics** (`compute_analytics`): aggregates member counts, active days, link/media/deleted counters, and the 7x24 UTC hourly activity heatmap.
@@ -115,10 +115,10 @@ Note: Linux `/proc/<pid>/status` truncates process `Name:` values to 15 bytes (`
 
 ## 5. How to Reproduce
 
-Run workspace unit tests for `crates/yapbook-core`:
+Run unit tests for the benchmark `yapbook-core` crate:
 
 ```bash
-cargo test --workspace
+cargo test --manifest-path benchmarks/framework-comparison/yapbook-core/Cargo.toml
 ```
 
 Run the static and headless comparison suite (3 trials):

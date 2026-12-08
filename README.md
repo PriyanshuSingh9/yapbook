@@ -10,7 +10,7 @@ Yapbook is a privacy-first native desktop application that turns WhatsApp group 
 
 > Rust owns durable truth and orchestration. Workers perform computation. The UI shell owns presentation and interaction.
 
-Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the repository root is now a Rust Cargo workspace (`Cargo.toml`, `crates/yapbook-core`) containing the framework-agnostic Yapbook core engine (`AppError`, `Message`, streaming WhatsApp parser, single-pass analytics, and 30-minute session segmenter + signal gate). The original Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` alongside native Rust UI harnesses for Rune and GPUI-CE pending the D-010 UI framework evaluation.
+Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the original Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` and the shared benchmark core crate (`yapbook-core`) lives in `benchmarks/framework-comparison/yapbook-core/` alongside native Rust UI harnesses for Rune and GPUI-CE. The repository root is kept clean so the production GPUI application workspace can be built from scratch.
 
 ---
 
@@ -28,8 +28,8 @@ Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks
 
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
-| Core Engine | Rust (`crates/yapbook-core`) | Framework-agnostic `AppError`, `Message`, streaming parser, single-pass analytics, 30-min sessionizer + signal gate; planned Tokio orchestration, `rusqlite`, `reqwest`, native compositor |
-| Desktop UI (Under D-010 Evaluation) | Tauri v2 + React 19 baseline vs Rune vs GPUI-CE | Tauri baseline relocated to `benchmarks/framework-comparison/tauri/`; native GPU-rendered Rust UI candidates evaluated via `benchmarks/framework-comparison/bench.py` |
+| Core Engine (Planned) | Rust | Domain models, streaming parser, analytics, sessionizer, Tokio orchestration, `rusqlite`, `reqwest`, native compositor (benchmark prototype in `benchmarks/framework-comparison/yapbook-core/`) |
+| Desktop UI (Under D-010 Evaluation) | Tauri v2 + React 19 baseline vs Rune vs GPUI-CE | Evaluated via `benchmarks/framework-comparison/bench.py` (`tauri/`, `rune/`, `gpui/`) |
 | Persistence (Planned) | SQLite in WAL mode | Single Database Writer Actor pattern, tiered commit policies, crash-safe state |
 | Inference Sidecar (Planned) | `llama-server` (`llama.cpp`) | Quantized GGUF models (swappable via `ModelManifest` registry) |
 | Image Generation (Planned) | Cloud API (fal.ai / Replicate Flux) + Local Worker | Anonymized prompts, character turnaround reference consistency |
@@ -41,20 +41,7 @@ Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks
 
 ```
 yapbook/
-|-- Cargo.toml                         # Root Rust Cargo workspace manifest
-|-- Cargo.lock                         # Root Cargo workspace lockfile
 |-- agents.md                          # Project rules (pnpm-only, zero emojis)
-|-- crates/
-|   `-- yapbook-core/                  # Framework-agnostic Yapbook Rust core crate
-|       |-- Cargo.toml
-|       `-- src/
-|           |-- lib.rs                 # Public core module re-exports
-|           |-- error.rs               # Typed AppError and AppResult
-|           |-- models/                # Message, MessageType, MessageShape
-|           |-- parser/                # Streaming WhatsApp regex parser
-|           |-- analytics/             # Single-pass O(N) statistical analytics engine
-|           |-- sessions/              # 30-min session segmenter + signal gate
-|           `-- workload.rs            # Shared benchmark workload loader
 |-- benchmarks/
 |   |-- chat-stats/                    # 126k-message empirical benchmark suite
 |   |   |-- benchmark.md               # Benchmark specification
@@ -64,6 +51,7 @@ yapbook/
 |   |   `-- code/                      # Standalone pnpm + TypeScript analyzer & web UI
 |   `-- framework-comparison/          # D-010 UI framework evaluation suite
 |       |-- bench.py                   # Automated benchmark runner (Tauri vs Rune vs GPUI-CE)
+|       |-- yapbook-core/              # Benchmark core crate (models, parser, analytics, sessions)
 |       |-- tauri/                     # Relocated Tauri v2 + React 19 baseline prototype
 |       |-- rune/                      # Rune native Rust UI benchmark harness
 |       `-- gpui/                      # GPUI-CE native Rust UI benchmark harness
@@ -95,14 +83,14 @@ yapbook/
   - macOS: Xcode Command Line Tools
   - Windows: Microsoft C++ Build Tools & WebView2
 
-### Core Engine Verification & Testing
+### Benchmark Core Verification & Testing
 
 ```bash
-# Type-check the root Rust workspace (crates/yapbook-core)
-cargo check --workspace
+# Type-check the benchmark yapbook-core crate
+cargo check --manifest-path benchmarks/framework-comparison/yapbook-core/Cargo.toml
 
-# Run Rust unit & integration tests across the workspace
-cargo test --workspace
+# Run Rust unit tests for the benchmark yapbook-core crate
+cargo test --manifest-path benchmarks/framework-comparison/yapbook-core/Cargo.toml
 ```
 
 ### Framework Comparison Benchmark (D-010)

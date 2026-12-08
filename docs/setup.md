@@ -1,7 +1,7 @@
 # Yapbook — Setup & Getting Started
 
 > [!NOTE]
-> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the repository root is now a Rust Cargo workspace (`crates/yapbook-core`), and the Tauri v2 + React baseline described in this guide has been moved to `benchmarks/framework-comparison/tauri/` while we benchmark Tauri v2 vs Rune vs GPUI.
+> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the Tauri v2 + React baseline described in this guide was moved to `benchmarks/framework-comparison/tauri/` and the shared benchmark core crate lives in `benchmarks/framework-comparison/yapbook-core/` while we benchmark Tauri v2 vs Rune vs GPUI.
 
 > A teaching guide explaining the *why* behind each step, so you understand what you're doing rather than just running commands. We're setting up only the workspace and the minimal dependencies Feature 1 needs, nothing more. The rest lands feature-by-feature per the [master roadmap](milestones.md).
 
@@ -129,7 +129,7 @@ The roadmap already tells you *when* each dependency arrives. Trust it. Adding a
 
 You already have a workspace (Step 1). Here's when the *extra* workspace tooling earns its place:
 
-- **Cargo workspace**: per [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), a root Cargo workspace now exists at `Cargo.toml` with `crates/yapbook-core` (housing the framework-agnostic models, streaming parser, single-pass analytics, and sessionizer shared across Tauri, Rune, and GPUI).
+- **Cargo workspace**: when implementing the multi-crate app at the repo root, define `[workspace] members = [...]` in a root `Cargo.toml` (the benchmark comparison core crate lives separately under `benchmarks/framework-comparison/yapbook-core/`).
 - **pnpm workspace**: only if you introduce a shared TypeScript package (e.g. `packages/types`). Per [D-007](decisions.md#d-007--contracts-manually-authored-types), contracts are hand-maintained on both sides, so a shared types package is optional. Skip it until the duplication actually hurts.
 - **`benchmarks/chat-stats/code/`**: a standalone pnpm project with its own lockfile (`pnpm-lock.yaml`). Leave it independent; benchmark tooling shouldn't share dependencies with the app.
 

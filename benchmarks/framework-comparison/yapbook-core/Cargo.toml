@@ -1,8 +1,11 @@
 [package]
 name = "yapbook-core"
-version.workspace = true
-edition.workspace = true
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
 description = "Framework-agnostic Rust core engine for Yapbook: domain models, streaming WhatsApp parser, analytics, and sessionizer."
+
+[workspace]
 
 [dependencies]
 chrono = { version = "0.4", features = ["serde"] }

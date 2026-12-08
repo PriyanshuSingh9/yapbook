@@ -1,7 +1,7 @@
 # Ashwani's Track — Frontend, UI/UX, Studio Canvas & Image Generation
 
 > [!NOTE]
-> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared Rust core now lives in `crates/yapbook-core`, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while Rune and GPUI are benchmarked as native Rust UI candidates.
+> Per Decision [D-010](../decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared benchmark Rust core lives in `benchmarks/framework-comparison/yapbook-core/`, and the Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` while Rune and GPUI are benchmarked as native Rust UI candidates.
 
 > This is Ashwani's development roadmap for Yapbook. It covers building the React interfaces, interactive charts, the comic editor studio, and owning the complete image generation pipeline (character consistency, cloud diffusion gateway, prompt synthesis, and art styles).
 >

@@ -1,7 +1,7 @@
 # Yapbook — Shared Contracts (TS ↔ Rust)
 
 > [!NOTE]
-> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the shared Rust domain types (`AppError`, `Message`, `AnalyticsSummary`, `SessionSummary`) now live in `crates/yapbook-core`, while the Tauri v2 + React baseline lives in `benchmarks/framework-comparison/tauri/`. If a native Rust UI framework (Rune or GPUI) is adopted after evaluation, the IPC/TypeScript seam below will be superseded for native in-process consumption.
+> Per Decision [D-010](decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the benchmark Rust domain types (`AppError`, `Message`, `AnalyticsSummary`, `SessionSummary`) live in `benchmarks/framework-comparison/yapbook-core/`, while the Tauri v2 + React baseline lives in `benchmarks/framework-comparison/tauri/`. If a native Rust UI framework (Rune or GPUI) is adopted after evaluation, the IPC/TypeScript seam below will be superseded for native in-process consumption.
 
 > The typed seam between the Rust core and the React frontend. This document is the agreement: both tracks implement against it and keep it in sync.
 > See [Decision D-007](decisions.md#d-007--contracts-manually-authored-types) for why we hand-author types instead of generating them.
@@ -226,4 +226,4 @@ Each entry lists what the contract carries, who produces/consumes it, which feat
 
 ## Changelog
 
-- **2026-12-07 (D-010):** Extracted the framework-agnostic Rust domain types (`AppError`, `AppResult`, `Message`, `MessageType`, `MessageShape`, `AnalyticsSummary`, `SessionSummary`) into `crates/yapbook-core` at the workspace root, and relocated the Tauri v2 + React baseline to `benchmarks/framework-comparison/tauri/` pending the Rune vs GPUI evaluation.
+- **2026-12-07 (D-010):** Extracted the framework-agnostic benchmark domain types (`AppError`, `AppResult`, `Message`, `MessageType`, `MessageShape`, `AnalyticsSummary`, `SessionSummary`) into `benchmarks/framework-comparison/yapbook-core/`, and relocated the Tauri v2 + React baseline to `benchmarks/framework-comparison/tauri/` pending the Rune vs GPUI evaluation.
