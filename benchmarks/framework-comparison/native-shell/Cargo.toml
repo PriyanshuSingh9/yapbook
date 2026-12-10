@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "yapbook-native-bench"
+version = "0.1.0"
+edition = "2024"
+description = "Native OS widget shell (GTK3 via gtk-rs) benchmark harness for Yapbook."
+
+[dependencies]
+cairo-rs = "0.18.5"
+gdk = "0.18.2"
+gio = "0.18.4"
+glib = "0.18.5"
+gtk = { version = "0.18.2", features = ["v3_24"] }
+pango = "0.18.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+yapbook-core = { path = "../yapbook-core" }

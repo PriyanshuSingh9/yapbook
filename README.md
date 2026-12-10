@@ -10,7 +10,7 @@ Yapbook is a privacy-first native desktop application that turns WhatsApp group 
 
 > Rust owns durable truth and orchestration. Workers perform computation. The UI shell owns presentation and interaction.
 
-Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the original Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` and the shared benchmark core crate (`yapbook-core`) lives in `benchmarks/framework-comparison/yapbook-core/` alongside native Rust UI harnesses for Rune and GPUI-CE. The repository root is kept clean so the production GPUI application workspace can be built from scratch.
+Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks-rune-vs-gpui-to-replace-tauri-v2), the original Tauri v2 + React prototype was moved to `benchmarks/framework-comparison/tauri/` and the shared benchmark core crate (`yapbook-core`) lives in `benchmarks/framework-comparison/yapbook-core/` alongside four native harnesses (`rune/`, `gpui/`, `slint/`, and `native-shell/`). The repository root is kept clean so the production application workspace can be built from scratch.
 
 ---
 
@@ -29,7 +29,7 @@ Per [Decision D-010](docs/decisions.md#d-010--evaluate-native-rust-ui-frameworks
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
 | Core Engine (Planned) | Rust | Domain models, streaming parser, analytics, sessionizer, Tokio orchestration, `rusqlite`, `reqwest`, native compositor (benchmark prototype in `benchmarks/framework-comparison/yapbook-core/`) |
-| Desktop UI (Under D-010 Evaluation) | Tauri v2 + React 19 baseline vs Rune vs GPUI-CE | Evaluated via `benchmarks/framework-comparison/bench.py` (`tauri/`, `rune/`, `gpui/`) |
+| Desktop UI (Under D-010 Evaluation) | Tauri v2 + React 19 vs Rune vs GPUI-CE vs Slint vs Native Shell (GTK3) | Evaluated via `benchmarks/framework-comparison/bench.py` (`tauri/`, `rune/`, `gpui/`, `slint/`, `native-shell/`) |
 | Persistence (Planned) | SQLite in WAL mode | Single Database Writer Actor pattern, tiered commit policies, crash-safe state |
 | Inference Sidecar (Planned) | `llama-server` (`llama.cpp`) | Quantized GGUF models (swappable via `ModelManifest` registry) |
 | Image Generation (Planned) | Cloud API (fal.ai / Replicate Flux) + Local Worker | Anonymized prompts, character turnaround reference consistency |
@@ -50,11 +50,13 @@ yapbook/
 |   |   |-- report.json                # Generated benchmark report JSON
 |   |   `-- code/                      # Standalone pnpm + TypeScript analyzer & web UI
 |   `-- framework-comparison/          # D-010 UI framework evaluation suite
-|       |-- bench.py                   # Automated benchmark runner (Tauri vs Rune vs GPUI-CE)
+|       |-- bench.py                   # Automated benchmark runner (Tauri, Rune, GPUI-CE, Slint, GTK3)
 |       |-- yapbook-core/              # Benchmark core crate (models, parser, analytics, sessions)
 |       |-- tauri/                     # Relocated Tauri v2 + React 19 baseline prototype
 |       |-- rune/                      # Rune native Rust UI benchmark harness
-|       `-- gpui/                      # GPUI-CE native Rust UI benchmark harness
+|       |-- gpui/                      # GPUI-CE native Rust UI benchmark harness
+|       |-- slint/                     # Slint declarative Rust UI benchmark harness
+|       `-- native-shell/              # GTK3 (gtk-rs) native widget shell harness
 `-- docs/
     |-- README.md                      # Documentation index & track conventions
     |-- architecture.md                # Master system architecture & technical invariants
@@ -79,7 +81,7 @@ yapbook/
 - Python 3 + uv: for running `benchmarks/framework-comparison/bench.py`
 - Node.js (v20+) + pnpm (v9+): for `benchmarks/framework-comparison/tauri/` and `benchmarks/chat-stats/code/`
 - Platform dependencies (for desktop UI builds):
-  - Linux: `libwebkit2gtk-4.1-dev`, `build-essential`, `curl`, `wget`, `file`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
+  - Linux: `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, `build-essential`, `curl`, `wget`, `file`, `libssl-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
   - macOS: Xcode Command Line Tools
   - Windows: Microsoft C++ Build Tools & WebView2
 
@@ -96,7 +98,7 @@ cargo test --manifest-path benchmarks/framework-comparison/yapbook-core/Cargo.to
 ### Framework Comparison Benchmark (D-010)
 
 ```bash
-# Run the automated Tauri v2 vs Rune vs GPUI-CE comparison suite
+# Run the automated 5-framework comparison suite
 uv run python3 benchmarks/framework-comparison/bench.py
 ```
 

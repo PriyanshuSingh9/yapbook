@@ -51,6 +51,7 @@ class FrameworkSpec:
     frontend_dist_dir: Path | None
     node_modules_dir: Path | None
     toolchain_note: str
+    cargo_features: tuple[str, ...] = ()
 
 
 FRAMEWORKS: tuple[FrameworkSpec, ...] = (
@@ -74,6 +75,7 @@ FRAMEWORKS: tuple[FrameworkSpec, ...] = (
         frontend_dist_dir=SCRIPT_DIR / "tauri" / "dist",
         node_modules_dir=SCRIPT_DIR / "tauri" / "node_modules",
         toolchain_note="Stable rustc (1.97.1 baseline) + Node.js/pnpm frontend build",
+        cargo_features=("tauri/custom-protocol",),
     ),
     FrameworkSpec(
         name="rune",
@@ -106,6 +108,38 @@ FRAMEWORKS: tuple[FrameworkSpec, ...] = (
         frontend_dist_dir=None,
         node_modules_dir=None,
         toolchain_note="Stable rustc (1.97.1 baseline)",
+    ),
+    FrameworkSpec(
+        name="slint",
+        display_name="Slint",
+        project_dir=SCRIPT_DIR / "slint",
+        cargo_manifest=SCRIPT_DIR / "slint" / "Cargo.toml",
+        cargo_lock=SCRIPT_DIR / "slint" / "Cargo.lock",
+        binary_path=SCRIPT_DIR / "slint" / "target" / "release" / "yapbook-slint-bench",
+        entry_files=(SCRIPT_DIR / "slint" / "src" / "main.rs",),
+        cargo_toolchain=None,
+        supports_headless=True,
+        frontend_dir=None,
+        pnpm_lock=None,
+        frontend_dist_dir=None,
+        node_modules_dir=None,
+        toolchain_note="Stable rustc (1.97.1 baseline) + FemtoVG/Software backends",
+    ),
+    FrameworkSpec(
+        name="native-shell",
+        display_name="Native Shell (GTK3)",
+        project_dir=SCRIPT_DIR / "native-shell",
+        cargo_manifest=SCRIPT_DIR / "native-shell" / "Cargo.toml",
+        cargo_lock=SCRIPT_DIR / "native-shell" / "Cargo.lock",
+        binary_path=SCRIPT_DIR / "native-shell" / "target" / "release" / "yapbook-native-bench",
+        entry_files=(SCRIPT_DIR / "native-shell" / "src" / "main.rs",),
+        cargo_toolchain=None,
+        supports_headless=False,
+        frontend_dir=None,
+        pnpm_lock=None,
+        frontend_dist_dir=None,
+        node_modules_dir=None,
+        toolchain_note="Stable rustc (1.97.1 baseline) + system GTK3 (gtk+-3.0)",
     ),
 )
 
@@ -147,7 +181,7 @@ def collect_toolchain_metadata() -> dict[str, Any]:
         "nightlyRustc": nightly_rustc,
         "pnpmVersion": pnpm_version,
         "notes": {
-            "stableBaseline": "rustc 1.97.1 baseline (used by tauri and gpui)",
+            "stableBaseline": "rustc 1.97.1 baseline (used by tauri, gpui, slint, and native-shell)",
             "runeNightly": (
                 f"rune requires cargo +nightly ({nightly_rustc})"
                 if nightly_rustc
@@ -452,15 +486,18 @@ def terminate_process_group(pgid: int) -> None:
 
 
 def _drain_stream(stream: Any, chunks: list[bytes]) -> None:
-    """Read a subprocess byte stream to EOF into chunks."""
+    """Read a subprocess byte stream cleanly without waiting to fill a 64 KiB buffer."""
     if stream is None:
         return
     try:
+        read_fn = getattr(stream, "read1", stream.read)
         while True:
-            data = stream.read(65536)
+            data = read_fn(8192)
             if not data:
                 break
             chunks.append(data)
+    except OSError:
+        pass
     finally:
         try:
             stream.close()
@@ -544,8 +581,12 @@ def run_subprocess_with_proc_sampler(
                 proc.wait(timeout=2.0)
             except subprocess.TimeoutExpired:
                 pass
-        out_thread.join(timeout=2.0)
-        err_thread.join(timeout=2.0)
+        else:
+            # Allow buffered stdout/stderr lines to reach reader threads, then reap orphan grandchildren holding pipes open.
+            out_thread.join(timeout=0.2)
+            terminate_process_group(proc.pid)
+        out_thread.join(timeout=1.0)
+        err_thread.join(timeout=1.0)
 
     wall_clock_ms = (time.monotonic() - start_mono) * 1000.0
     stdout_text = b"".join(stdout_chunks).decode("utf-8", errors="replace")
@@ -584,7 +625,7 @@ def parse_bench_stdout(stdout_text: str) -> tuple[str | None, dict[str, Any] | N
 
 
 def extract_normalized_metrics(payload: dict[str, Any], proc_metrics: dict[str, Any]) -> dict[str, float | None]:
-    """Normalize common timing, FPS, and RSS fields across Tauri, Rune, and GPUI payloads."""
+    """Normalize common timing, FPS, and RSS fields across all framework benchmark payloads."""
     startup_ms = payload.get("startupMs")
     if startup_ms is None:
         startup_ms = payload.get("startupToReadyMs")
@@ -926,6 +967,8 @@ def run_framework_release_build(
             "--release",
         ]
     )
+    if spec.cargo_features:
+        cargo_cmd.extend(["--features", ",".join(spec.cargo_features)])
 
     orig_cargo_home = Path(
         os.environ.get("CARGO_HOME") or os.path.expanduser("~/.cargo")
@@ -1188,7 +1231,7 @@ def print_summary(report: dict[str, Any]) -> None:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI options for the Yapbook benchmark runner."""
     parser = argparse.ArgumentParser(
-        description="Automated benchmark runner for Yapbook (Tauri v2 vs Rune vs GPUI-CE)."
+        description="Automated benchmark runner for Yapbook UI framework comparison."
     )
     parser.add_argument(
         "--trials",
